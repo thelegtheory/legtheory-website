@@ -341,6 +341,19 @@ export async function onRequestPost({
   */
   for (const item of cart) {
     if (PREORDER_KEYS.includes(item.product)) {
+      /* December batch cap: reduce 'po-<key>' if that row exists */
+      if (!item.gift) {
+        await env.DB
+          .prepare(`
+            UPDATE inventory
+            SET
+              stock = MAX(stock - ?, 0),
+              updated_at = CURRENT_TIMESTAMP
+            WHERE product_key = ?
+          `)
+          .bind(Number(item.quantity), `po-${item.product}`)
+          .run();
+      }
       continue;
     }
 

@@ -813,6 +813,7 @@
     }
 
     function toggleBlackGarters() {
+      if (document.getElementById('blackAdd').disabled) return;
       if (!blackGartersAvailable) return;
       blackGarters = !blackGarters;
       document.getElementById('blackGarters').classList.toggle('selected', blackGarters);
@@ -835,6 +836,7 @@
     /* CREAM */
 
     function toggleCreamGarters() {
+      if (document.getElementById('creamAdd').disabled) return;
       if (giftActive()) return;
       creamGarters = !creamGarters;
       document.getElementById('creamGarters').classList.toggle('selected', creamGarters);
@@ -986,6 +988,18 @@
           bag = bag.filter(item => item.product !== 'leg-garters');
           saveBag();
         }
+
+        /* December batch sold out: disable the button, show a calm note */
+        const soldOut = (cap, button, note) => {
+          if (availability[cap] !== 0) return;
+          const b = document.getElementById(button);
+          b.disabled = true;
+          b.textContent = 'December batch sold out';
+          document.getElementById(note).textContent =
+            'More pieces arrive in early 2027. Follow us on Instagram for the update.';
+        };
+        soldOut('po-mesh-long', 'blackAdd', 'blackAdded');
+        soldOut('po-mesh-cream', 'creamAdd', 'creamAdded');
       })
       .catch(() => { /* keep the add-on visible */ });
 

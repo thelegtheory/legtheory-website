@@ -392,6 +392,24 @@ export async function onRequest({ request, env }) {
     const selectedProduct = PRODUCTS[productKey];
 
     if (isPreorder(productKey)) {
+      /*
+        December batch cap (Nov 2026): if an inventory row
+        'po-<key>' exists, it limits how many can be pre-ordered.
+        No row = no limit (as before).
+      */
+      const capRow = await env.DB
+        .prepare('SELECT stock FROM inventory WHERE product_key = ?')
+        .bind(`po-${productKey}`)
+        .first();
+
+      if (capRow && Number(capRow.stock) < quantity) {
+        return json({
+          error: Number(capRow.stock) <= 0
+            ? `${selectedProduct.name}: the December batch is sold out. More pieces arrive in early 2027.`
+            : `${selectedProduct.name}: only ${Number(capRow.stock)} left in the December batch.`
+        }, 400);
+      }
+
       checkoutItems.push({
         ...selectedProduct,
         name: `${selectedProduct.name} · Pre-order (ships by ${PREORDER.shipsBy})`,
