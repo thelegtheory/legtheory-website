@@ -87,6 +87,22 @@ export async function onRequest({ request, env }) {
   };
 
   /*
+    CZECH REPUBLIC PRE-ORDER (temporary, Nov 2026)
+    Pre-order items only, shipped by tracked letterbox (VAT-exempt
+    PostNL rate). 1 pair €8, 2 pairs €9, 3 pairs €10, 4+ pairs €11
+    (PostNL plus a small buffer); free from €100, like the EU.
+    To remove: delete this block and the CZ checks below, and the
+    Czech Republic button on preorder.html.
+  */
+  const isCzPreorder = country === 'CZ';
+
+  const CZ_PREORDER_SHIPPING = {
+    byPairs: { 1: 800, 2: 900, 3: 1000 },
+    more: 1100,
+    name: 'EU Shipping'
+  };
+
+  /*
     PRE-ORDER (Nov 2026)
     Keep in sync with PREORDER in collection.html, check-stock.js
     and stripe-webhook.js.
@@ -181,6 +197,7 @@ export async function onRequest({ request, env }) {
     (
       !isUkOneTime &&
       !isUkPreorder &&
+      !isCzPreorder &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
   ) {
@@ -284,6 +301,18 @@ export async function onRequest({ request, env }) {
     if (meshPairs > UK_PREORDER_SHIPPING.maxPairs) {
       return json({
         error: 'UK orders are limited to 4 pairs, to stay under the UK customs-duty limit. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isCzPreorder) {
+    const onlyPreorder = [...quantities.keys()].every(key =>
+      isPreorder(key) || key === 'leg-garters'
+    );
+
+    if (!onlyPreorder || !hasPreorderItem) {
+      return json({
+        error: 'Czech Republic orders are open for the pre-order only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -487,6 +516,13 @@ export async function onRequest({ request, env }) {
           : {
               amount: UK_PREORDER_SHIPPING.byPairs[Math.max(1, ukPairs)],
               name: UK_PREORDER_SHIPPING.name
+            })
+    : isCzPreorder
+      ? (qualifiesForFreeShipping
+          ? { amount: 0, name: 'Free shipping' }
+          : {
+              amount: CZ_PREORDER_SHIPPING.byPairs[Math.max(1, ukPairs)] || CZ_PREORDER_SHIPPING.more,
+              name: CZ_PREORDER_SHIPPING.name
             })
     : qualifiesForFreeShipping
       ? { amount: 0, name: 'Free shipping' }

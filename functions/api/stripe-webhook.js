@@ -451,7 +451,8 @@ export async function onRequestPost({
     DE: 'Germany',
     FR: 'France',
     IT: 'Italy',
-    GB: 'the United Kingdom'
+    GB: 'the United Kingdom',
+    CZ: 'the Czech Republic'
   };
 
   /*
