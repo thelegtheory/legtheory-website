@@ -605,6 +605,30 @@
       display: flex;
     }
 
+    .ship-label {
+      margin: 18px 0 8px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .country-select {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 13px 12px;
+      background: #000;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    #euButton:disabled { opacity: 0.45; cursor: default; }
+
+    .pickup-link { color: inherit; }
+
     .order-modal-box {
       position: relative;
 
@@ -1220,7 +1244,7 @@
           <details>
             <summary>Shipping &amp; returns</summary>
             <div class="fold-body">
-              <p>Dispatched within 1 working day, tracked. Netherlands €5 (or free pickup in Amsterdam), Belgium, Germany and France €8, Italy €9. Free shipping on orders of €100 or more.</p>
+              <p>Dispatched within 1 working day, tracked. Ships to all EU countries: Netherlands €5 (or free pickup in Amsterdam), Germany €7, other EU countries €8. Free shipping on orders of €100 or more.</p>
               <p>Returns are possible. See our <a href="policies.html">shipping &amp; returns policy</a>.</p>
             </div>
           </details>
@@ -1564,7 +1588,7 @@
       </button>
 
       <div class="cart-note cart-button-note">
-        Direct checkout for these five countries.
+        Direct checkout to all EU countries.
       </div>
 
       <button
@@ -1575,7 +1599,7 @@
       </button>
 
       <div class="cart-note cart-button-note">
-        Other countries? Order via Instagram.
+        Outside the EU? Order via Instagram.
       </div>
 
     </div>
@@ -1603,72 +1627,63 @@
         Shipping destination
       </div>
 
-      <div class="modal-message">
-        Choose your shipping country
-      </div>
-
       <div
         class="cart-note"
         id="shippingNote"
       ></div>
 
-      <!-- Netherlands: choose delivery or Amsterdam pickup -->
+      <div class="ship-label">EU</div>
+
+      <select id="euCountry" class="country-select" onchange="updateEuButton()">
+        <option value="" selected disabled>Choose your country</option>
+        <option value="NL">Netherlands</option>
+        <option value="AT">Austria</option>
+        <option value="BE">Belgium</option>
+        <option value="BG">Bulgaria</option>
+        <option value="HR">Croatia</option>
+        <option value="CY">Cyprus</option>
+        <option value="CZ">Czech Republic</option>
+        <option value="DK">Denmark</option>
+        <option value="EE">Estonia</option>
+        <option value="FI">Finland</option>
+        <option value="FR">France</option>
+        <option value="DE">Germany</option>
+        <option value="GR">Greece</option>
+        <option value="HU">Hungary</option>
+        <option value="IE">Ireland</option>
+        <option value="IT">Italy</option>
+        <option value="LV">Latvia</option>
+        <option value="LT">Lithuania</option>
+        <option value="LU">Luxembourg</option>
+        <option value="MT">Malta</option>
+        <option value="PL">Poland</option>
+        <option value="PT">Portugal</option>
+        <option value="RO">Romania</option>
+        <option value="SK">Slovakia</option>
+        <option value="SI">Slovenia</option>
+        <option value="ES">Spain</option>
+        <option value="SE">Sweden</option>
+      </select>
+
       <button
-        class="copy-button"
-        id="nlButton"
-        onclick="showNlOptions()"
+        class="copy-button primary"
+        id="euButton"
+        disabled
+        onclick="checkoutEu()"
       >
-        Netherlands
+        Continue to checkout
       </button>
 
-      <div id="nlOptions" style="display:none; padding-left:16px">
-        <button
-          class="copy-button"
-          id="nlShipButton"
-          onclick="startCheckout('NL')"
-        >
-          Delivery — €5
-        </button>
+      <div class="ship-label">Outside the EU</div>
 
-        <button
-          class="copy-button"
-          onclick="startCheckout('NL', true)"
-        >
-          Pickup in Amsterdam — Free
-        </button>
+      <div class="cart-note">
+        UK and other countries: order via
+        <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" style="color:inherit;">Instagram</a>.
       </div>
 
-      <button
-        class="copy-button"
-        data-country="BE"
-        onclick="startCheckout('BE')"
-      >
-        Belgium — €8
-      </button>
-
-      <button
-        class="copy-button"
-        data-country="DE"
-        onclick="startCheckout('DE')"
-      >
-        Germany — €8
-      </button>
-
-      <button
-        class="copy-button"
-        data-country="FR"
-        onclick="startCheckout('FR')"
-      >
-        France — €8
-      </button>
-
-      <button
-        class="copy-button"
-        data-country="IT"
-        onclick="startCheckout('IT')"
-      >
-        Italy — €9
-      </button>
+      <div class="cart-note" style="margin-top:18px;">
+        <a href="#" class="pickup-link" onclick="event.preventDefault(); startCheckout('NL', true)">Pick up in Amsterdam (free)</a>
+      </div>
 
     </div>
 
@@ -1793,13 +1808,16 @@
 
     const FREE_SHIPPING_FROM = 100;
 
-    const SHIPPING_PRICES = {
-      NL: { label: 'Netherlands', price: 5 },
-      BE: { label: 'Belgium', price: 8 },
-      DE: { label: 'Germany', price: 8 },
-      FR: { label: 'France', price: 8 },
-      IT: { label: 'Italy', price: 9 }
+    /*
+      EU SHIPPING (Dec 2026): [1 pair, 2+ pairs] in euros.
+      Keep in sync with EU_COUNTRIES in functions/api/create-checkout.js.
+    */
+    const EU_SHIPPING = {
+      NL: [5, 5], DE: [7, 7],
+      BE: [8, 8], FR: [8, 8], AT: [8, 8], IE: [8, 8], LU: [8, 8],
+      ES: [8, 8], PT: [8, 8], CZ: [8, 8]
     };
+    const EU_DEFAULT = [8, 10];
 
     /*
       MESH COLOURS
@@ -2539,8 +2557,8 @@
 
       note.textContent =
         qualifiesForFreeShipping()
-          ? 'Your order ships free to the Netherlands, Belgium, Germany, France and Italy.'
-          : `Free shipping on orders of €${FREE_SHIPPING_FROM} or more to the Netherlands, Belgium, Germany, France and Italy.`;
+          ? 'Your order ships free anywhere in the EU.'
+          : `Shipping depends on your country and how many pairs you order. Free from €${FREE_SHIPPING_FROM}.`;
     }
 
 
@@ -2640,27 +2658,10 @@
 
       closeCart();
 
-      const free =
-        qualifiesForFreeShipping();
-
-      document
-        .querySelectorAll('#shippingModal [data-country]')
-        .forEach(button => {
-
-          const option =
-            SHIPPING_PRICES[button.dataset.country];
-
-          button.textContent =
-            `${option.label} — ${free ? 'Free' : formatEuro(option.price)}`;
-
-        });
-
-      document
-        .getElementById('nlShipButton')
-        .textContent =
-        `Delivery — ${free ? 'Free' : formatEuro(SHIPPING_PRICES.NL.price)}`;
-
-      document.getElementById('nlOptions').style.display = 'none';
+      document.getElementById('euCountry').value = '';
+      const euButton = document.getElementById('euButton');
+      euButton.disabled = true;
+      euButton.textContent = 'Continue to checkout';
 
       renderShippingNote('shippingNote');
 
@@ -2711,10 +2712,28 @@
     }
 
 
-    function showNlOptions() {
-      const options = document.getElementById('nlOptions');
-      options.style.display =
-        options.style.display === 'none' ? '' : 'none';
+    function cartPairs() {
+      return cart
+        .filter(item => {
+          const key = item.product;
+          return !key.startsWith('leg-garters');
+        })
+        .reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    function updateEuButton() {
+      const country = document.getElementById('euCountry').value;
+      if (!country) return;
+      const rates = EU_SHIPPING[country] || EU_DEFAULT;
+      const price = qualifiesForFreeShipping() ? 0 : rates[cartPairs() >= 2 ? 1 : 0];
+      const button = document.getElementById('euButton');
+      button.disabled = false;
+      button.textContent = `Continue · ${price === 0 ? 'free shipping' : formatEuro(price) + ' shipping'}`;
+    }
+
+    function checkoutEu() {
+      const country = document.getElementById('euCountry').value;
+      if (country) startCheckout(country);
     }
 
 

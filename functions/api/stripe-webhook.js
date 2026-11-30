@@ -467,7 +467,13 @@ export async function onRequestPost({
     IT: 'Italy',
     GB: 'the United Kingdom',
     CZ: 'the Czech Republic',
-    US: 'the United States'
+    US: 'the United States',
+    AT: 'Austria', IE: 'Ireland', LU: 'Luxembourg', ES: 'Spain',
+    PT: 'Portugal', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus',
+    DK: 'Denmark', EE: 'Estonia', FI: 'Finland', GR: 'Greece',
+    HU: 'Hungary', LV: 'Latvia', LT: 'Lithuania', MT: 'Malta',
+    PL: 'Poland', RO: 'Romania', SK: 'Slovakia', SI: 'Slovenia',
+    SE: 'Sweden'
   };
 
   /* US personal order: prepaid import duties (cents), shown in both emails */

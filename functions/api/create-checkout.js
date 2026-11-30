@@ -32,13 +32,32 @@ export async function onRequest({ request, env }) {
   */
   const FREE_SHIPPING_FROM = 10000;
 
-  const SHIPPING = {
-    NL: { amount: 500, name: 'NL Shipping' },
-    BE: { amount: 800, name: 'EU Shipping' },
-    DE: { amount: 800, name: 'EU Shipping' },
-    FR: { amount: 800, name: 'EU Shipping' },
-    IT: { amount: 900, name: 'EU Shipping' }
+  /*
+    EU SHIPPING (Dec 2026)
+    Priced by number of pairs (mesh + leg sleeves; garters don't count),
+    tracked letterbox, PostNL business rates plus a small buffer.
+    [1 pair, 2+ pairs] in cents. Free from FREE_SHIPPING_FROM.
+    The Czech Republic is deliberately €8 for 2 pairs (€0.50 under cost).
+    Keep in sync with EU_SHIPPING in collection.html and preorder.html.
+  */
+  const EU_COUNTRIES = {
+    NL: [500, 500],
+    DE: [700, 700],
+    BE: [800, 800], FR: [800, 800], AT: [800, 800], IE: [800, 800],
+    LU: [800, 800], ES: [800, 800], PT: [800, 800], CZ: [800, 800],
+    BG: [800, 1000], HR: [800, 1000], CY: [800, 1000], DK: [800, 1000],
+    EE: [800, 1000], FI: [800, 1000], GR: [800, 1000], HU: [800, 1000],
+    IT: [800, 1000], LV: [800, 1000], LT: [800, 1000], MT: [800, 1000],
+    PL: [800, 1000], RO: [800, 1000], SK: [800, 1000], SI: [800, 1000],
+    SE: [800, 1000]
   };
+
+  const SHIPPING = Object.fromEntries(
+    Object.keys(EU_COUNTRIES).map(code => [
+      code,
+      { name: code === 'NL' ? 'NL Shipping' : 'EU Shipping' }
+    ])
+  );
 
   /*
     UK ORDER (personal link, Nov 2026)
@@ -94,7 +113,7 @@ export async function onRequest({ request, env }) {
     To remove: delete this block and the CZ checks below, and the
     Czech Republic button on preorder.html.
   */
-  const isCzPreorder = country === 'CZ';
+  const isCzPreorder = false; /* CZ is now a regular EU country (Dec 2026) */
 
   const CZ_PREORDER_SHIPPING = {
     byPairs: { 1: 800, 2: 900, 3: 1000 },
@@ -619,7 +638,12 @@ export async function onRequest({ request, env }) {
             })
     : qualifiesForFreeShipping
       ? { amount: 0, name: 'Free shipping' }
-      : SHIPPING[country];
+      : {
+          amount: EU_COUNTRIES[country][
+            countByType('mesh') + countByType('sleeves') >= 2 ? 1 : 0
+          ],
+          name: SHIPPING[country].name
+        };
 
   const origin = new URL(request.url).origin;
 
