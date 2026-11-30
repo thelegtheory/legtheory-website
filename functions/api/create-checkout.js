@@ -139,11 +139,18 @@ export async function onRequest({ request, env }) {
   const US_ORDER = {
     enabled: true,
     country: 'US',
-    product: 'mesh-long',
-    maxQuantity: 1,
-    shipping: { amount: 800, name: 'Tracked shipping to the US (from Amsterdam)' },
-    duties: { amount: 1500, name: 'US import duties (prepaid, nothing to pay on delivery)' },
-    giftGarters: 'leg-garters',
+    /* allowed carts (exact quantities) */
+    allowedCarts: [
+      { 'mesh-long': 1 },
+      { 'mesh-long': 1, 'mesh-cream': 1 }
+    ],
+    /* tracked letterbox by number of pairs (cents) */
+    shippingByPairs: { 1: 800, 2: 1000 },
+    shippingName: 'Tracked shipping to the US (from Amsterdam)',
+    dutiesPerPair: 1500,
+    dutiesName: 'US import duties (prepaid, nothing to pay on delivery)',
+    /* gift garters in the matching colour, one per pair */
+    giftGarters: { 'mesh-long': 'leg-garters', 'mesh-cream': 'leg-garters-white' },
     page: '/us-personal-order-k7v2.html'
   };
 
@@ -344,14 +351,14 @@ export async function onRequest({ request, env }) {
   }
 
   if (isUsOneTime) {
-    const onlyUsProduct =
-      quantities.size === 1 &&
-      (quantities.get(US_ORDER.product) || 0) >= 1 &&
-      quantities.get(US_ORDER.product) <= US_ORDER.maxQuantity;
+    const matchesAllowedCart = US_ORDER.allowedCarts.some(cart =>
+      Object.keys(cart).length === quantities.size &&
+      Object.entries(cart).every(([key, qty]) => quantities.get(key) === qty)
+    );
 
-    if (!onlyUsProduct) {
+    if (!matchesAllowedCart) {
       return json({
-        error: 'This US order is for one pair of the long black mesh legwear. Questions? DM us on Instagram.'
+        error: 'This US order link is set up for a specific order. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -540,23 +547,25 @@ export async function onRequest({ request, env }) {
     plus the prepaid import duties as their own line item.
   */
   if (isUsOneTime) {
-    metadataCart.push({
-      product: US_ORDER.giftGarters,
-      quantity: 1,
-      gift: true
-    });
+    for (const [meshKey, garterKey] of Object.entries(US_ORDER.giftGarters)) {
+      const pairs = quantities.get(meshKey) || 0;
 
-    const meshLine = lineItems.find(item => item.productKey === US_ORDER.product);
+      if (pairs > 0) {
+        metadataCart.push({ product: garterKey, quantity: pairs, gift: true });
 
-    if (meshLine) {
-      meshLine.name = `${meshLine.name} (+ leg garters as a gift)`;
+        const meshLine = lineItems.find(item => item.productKey === meshKey);
+
+        if (meshLine) {
+          meshLine.name = `${meshLine.name} (+ leg garters as a gift)`;
+        }
+      }
     }
 
     lineItems.push({
-      name: US_ORDER.duties.name,
-      amount: US_ORDER.duties.amount,
+      name: US_ORDER.dutiesName,
+      amount: US_ORDER.dutiesPerPair,
       productKey: 'us-import-duties',
-      quantity: 1
+      quantity: countByType('mesh')
     });
   }
 
@@ -591,7 +600,7 @@ export async function onRequest({ request, env }) {
   const ukPairs = countByType('mesh');
 
   const shipping = isUsOneTime
-    ? US_ORDER.shipping
+    ? { amount: US_ORDER.shippingByPairs[countByType('mesh')], name: US_ORDER.shippingName }
     : isUkOneTime
     ? { amount: UK_ORDER.amount, name: UK_ORDER.name }
     : isUkPreorder
@@ -618,7 +627,7 @@ export async function onRequest({ request, env }) {
 
   params.append('mode', 'payment');
   if (isUsOneTime) {
-    params.append('metadata[us_duties]', String(US_ORDER.duties.amount));
+    params.append('metadata[us_duties]', String(US_ORDER.dutiesPerPair * countByType('mesh')));
   }
 
   params.append(
@@ -633,7 +642,7 @@ export async function onRequest({ request, env }) {
   params.append(
     'cancel_url',
     isUsOneTime
-      ? `${origin}${US_ORDER.page}?checkout=cancelled`
+      ? `${origin}${quantities.has('mesh-cream') ? '/us-personal-order-b3c8.html' : US_ORDER.page}?checkout=cancelled`
       : isUkOneTime
       ? `${origin}${UK_ORDER.page}?checkout=cancelled`
       : hasPreorderItem
