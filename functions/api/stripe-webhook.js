@@ -465,8 +465,15 @@ export async function onRequestPost({
     FR: 'France',
     IT: 'Italy',
     GB: 'the United Kingdom',
-    CZ: 'the Czech Republic'
+    CZ: 'the Czech Republic',
+    US: 'the United States'
   };
+
+  /* US personal order: prepaid import duties (cents), shown in both emails */
+  const usDuties = Number(session.metadata?.us_duties) || 0;
+  const dutiesLine = usDuties
+    ? `<p style="margin:0;"><strong>US import duties (prepaid):</strong> €${(usDuties / 100).toFixed(2)}</p>`
+    : '';
 
   /*
     Amsterdam pickup (temporary): the chosen Stripe shipping rate
@@ -524,6 +531,10 @@ export async function onRequestPost({
       ? `Your order includes pre-order items, so everything ships together
          by ${PREORDER_SHIPS_BY}. We'll send you the tracking link as soon
          as it's on its way.` +
+        (address.country === 'US'
+          ? ` US import duties are prepaid by us, so there's nothing extra
+             to pay on delivery.`
+          : '') +
         (address.country === 'GB'
           ? ` Royal Mail (UK post) may contact you by email or text to pay UK
              import VAT and their handling fee before delivery. Please only
@@ -621,6 +632,8 @@ export async function onRequestPost({
               : ''
           }
 
+          ${dutiesLine}
+
           ${
             total
               ? `<p style="margin-top:4px;"><strong>Total paid:</strong> ${total}</p>`
@@ -711,6 +724,8 @@ export async function onRequestPost({
               ? `<p><strong>Shipping:</strong> ${shippingLine}</p>`
               : ''
           }
+
+          ${dutiesLine}
 
           ${
             total

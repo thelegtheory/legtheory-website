@@ -125,6 +125,31 @@ export async function onRequest({ request, env }) {
   const isPreorder = key => PREORDER.keys.includes(key);
 
   /*
+    US ORDER (personal link, Nov 2026)
+    Only reachable from the hidden page us-personal-order-k7v2.html.
+    - exactly 1 × long black mesh (pre-order, counts against the
+      December batch cap)
+    - €8 tracked shipping + €15 US import duties (prepaid by us via
+      PostNL, shown as its own line), never free
+    - one pair of black leg garters added as a gift (metadata only,
+      not charged)
+    To remove: set enabled to false (or delete this block, the US
+    checks below and the hidden page).
+  */
+  const US_ORDER = {
+    enabled: true,
+    country: 'US',
+    product: 'mesh-long',
+    maxQuantity: 1,
+    shipping: { amount: 800, name: 'Tracked shipping to the US (from Amsterdam)' },
+    duties: { amount: 1500, name: 'US import duties (prepaid, nothing to pay on delivery)' },
+    giftGarters: 'leg-garters',
+    page: '/us-personal-order-k7v2.html'
+  };
+
+  const isUsOneTime = US_ORDER.enabled && country === US_ORDER.country;
+
+  /*
     type is used for the cart rules:
     - garters can only be bought together with mesh legwear in
       the same colour (never more pairs of garters than pairs of mesh)
@@ -198,6 +223,7 @@ export async function onRequest({ request, env }) {
       !isUkOneTime &&
       !isUkPreorder &&
       !isCzPreorder &&
+      !isUsOneTime &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
   ) {
@@ -313,6 +339,19 @@ export async function onRequest({ request, env }) {
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
         error: 'Czech Republic orders are open for the pre-order only. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isUsOneTime) {
+    const onlyUsProduct =
+      quantities.size === 1 &&
+      (quantities.get(US_ORDER.product) || 0) >= 1 &&
+      quantities.get(US_ORDER.product) <= US_ORDER.maxQuantity;
+
+    if (!onlyUsProduct) {
+      return json({
+        error: 'This US order is for one pair of the long black mesh legwear. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -497,6 +536,31 @@ export async function onRequest({ request, env }) {
   }
 
   /*
+    US order: black garters as a gift (metadata only, not charged),
+    plus the prepaid import duties as their own line item.
+  */
+  if (isUsOneTime) {
+    metadataCart.push({
+      product: US_ORDER.giftGarters,
+      quantity: 1,
+      gift: true
+    });
+
+    const meshLine = lineItems.find(item => item.productKey === US_ORDER.product);
+
+    if (meshLine) {
+      meshLine.name = `${meshLine.name} (+ leg garters as a gift)`;
+    }
+
+    lineItems.push({
+      name: US_ORDER.duties.name,
+      amount: US_ORDER.duties.amount,
+      productKey: 'us-import-duties',
+      quantity: 1
+    });
+  }
+
+  /*
     Pre-order gift: off-white garters with cream, until the cut-off.
   */
   const creamPairs = quantities.get(PREORDER.giftFor) || 0;
@@ -526,7 +590,9 @@ export async function onRequest({ request, env }) {
 
   const ukPairs = countByType('mesh');
 
-  const shipping = isUkOneTime
+  const shipping = isUsOneTime
+    ? US_ORDER.shipping
+    : isUkOneTime
     ? { amount: UK_ORDER.amount, name: UK_ORDER.name }
     : isUkPreorder
       ? (qualifiesForFreeShipping
@@ -551,6 +617,10 @@ export async function onRequest({ request, env }) {
   const params = new URLSearchParams();
 
   params.append('mode', 'payment');
+  if (isUsOneTime) {
+    params.append('metadata[us_duties]', String(US_ORDER.duties.amount));
+  }
+
   params.append(
     'metadata[cart]',
     JSON.stringify(metadataCart)
@@ -562,7 +632,9 @@ export async function onRequest({ request, env }) {
 
   params.append(
     'cancel_url',
-    isUkOneTime
+    isUsOneTime
+      ? `${origin}${US_ORDER.page}?checkout=cancelled`
+      : isUkOneTime
       ? `${origin}${UK_ORDER.page}?checkout=cancelled`
       : hasPreorderItem
         ? `${origin}/preorder?checkout=cancelled`
@@ -629,7 +701,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 
