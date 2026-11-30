@@ -704,7 +704,6 @@
     <p class="bag-note" id="bagNote"></p>
 
     <div id="checkoutArea" hidden>
-      <p class="bag-note" style="margin-top:18px;">Where should it go? Shipping depends on your country and how many items you order. Free from €100.</p>
 
       <div class="ship-section">
       <div class="ship-heading">EU</div>
@@ -1016,7 +1015,7 @@
 
       document.getElementById('bagTotal').textContent = `Subtotal: €${total}`;
       document.getElementById('bagNote').textContent =
-        'Ships by 15 December. Shipping is added at checkout.';
+        'Ships by 15 December. Shipping is calculated at checkout, based on your destination and how many items you order. Free from €100.';
 
       if (document.getElementById('euCountry')) updateEuButton();
     }
