@@ -676,7 +676,7 @@
         <li>Everything ships by 15 December. If anything changes on our side, we'll let you know right away.</li>
         <li>Short version: made for pre-orders only. The pre-order has ended.</li>
         <li>Cream: off-white garters are free with pre-orders until 15 November.</li>
-        <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK* and Hong Kong (no import VAT or duty). Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
+        <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK*, the US (import duties prepaid at checkout) and Hong Kong (no import VAT or duty). Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
       </ul>
       <p style="font-size:12px; color:rgba(255,255,255,0.55);">
         * UK orders ship from Amsterdam, up to 4 pairs per order (to stay under the
@@ -746,12 +746,13 @@
 
       <div class="ship-section">
       <div class="ship-heading">Outside the EU</div>
-      <div class="ship-sub">Direct checkout to the UK and Hong Kong · arrives within 2 weeks after shipping</div>
+      <div class="ship-sub">Direct checkout to the UK, US and Hong Kong · arrives within 2 weeks after shipping</div>
       <div class="countries">
         <button type="button" class="btn secondary" onclick="openUkNotice()">United Kingdom</button>
+        <button type="button" class="btn secondary" onclick="openUsNotice()">United States</button>
         <button type="button" class="btn secondary" onclick="openHkNotice()">Hong Kong</button>
       </div>
-      <p class="ship-small">Shipping somewhere else, like the US or Canada? We ship there too. Country not listed? Message us on <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a> and we'll look into it for you. We add new countries as you ask, so yours could be next.</p>
+      <p class="ship-small">Shipping somewhere else, like Canada or Australia? We ship there too. Country not listed? Message us on <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a> and we'll look into it for you. We add new countries as you ask, so yours could be next.</p>
       </div>
       <p class="status" id="status"></p>
     </div>
@@ -777,6 +778,25 @@
     </p>
     <button type="button" class="btn" onclick="proceedUk()">I understand, continue to checkout</button>
     <button type="button" class="btn secondary" onclick="closeUkNotice()">Back</button>
+  </div>
+
+
+  <!-- US NOTICE -->
+
+  <div class="overlay modal-overlay" id="usOverlay" onclick="closeUsNotice()"></div>
+
+  <div class="modal" id="usNotice" role="dialog" aria-modal="true" aria-labelledby="usTitle" hidden>
+    <h3 id="usTitle">Shipping to the US</h3>
+    <p>
+      Your order ships from Amsterdam by tracked post and usually arrives within
+      1–2 weeks after shipping. Shipping: €8 for one pair, €10 for two, free over €100.
+    </p>
+    <p style="margin-top:10px;">
+      US import duties are €15 per pair, added as a separate line at checkout.
+      We pay them in advance through PostNL, so there's nothing extra to pay on delivery.
+    </p>
+    <button type="button" class="btn" onclick="proceedUs()">Continue to checkout</button>
+    <button type="button" class="btn secondary" onclick="closeUsNotice()">Back</button>
   </div>
 
 
@@ -1075,6 +1095,21 @@
       document.getElementById('ukOverlay').classList.remove('open');
     }
 
+    function openUsNotice() {
+      document.getElementById('usNotice').hidden = false;
+      document.getElementById('usOverlay').classList.add('open');
+    }
+
+    function closeUsNotice() {
+      document.getElementById('usNotice').hidden = true;
+      document.getElementById('usOverlay').classList.remove('open');
+    }
+
+    function proceedUs() {
+      closeUsNotice();
+      checkout('US');
+    }
+
     function openHkNotice() {
       document.getElementById('hkNotice').hidden = false;
       document.getElementById('hkOverlay').classList.add('open');
@@ -1099,6 +1134,7 @@
       if (event.key !== 'Escape') return;
       if (!document.getElementById('ukNotice').hidden) closeUkNotice();
       else if (!document.getElementById('hkNotice').hidden) closeHkNotice();
+      else if (!document.getElementById('usNotice').hidden) closeUsNotice();
       else closeBag();
     });
 

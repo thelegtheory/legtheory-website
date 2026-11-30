@@ -21,7 +21,7 @@ export async function onRequest({ request, env }) {
     return json({ error: 'Invalid request' }, 400);
   }
 
-  const { country, product, items } = body || {};
+  const { country, product, items, usPersonal } = body || {};
 
   /* Amsterdam pickup chosen on the pre-order page (NL only) */
   const isPickup = body?.pickup === true && country === 'NL';
@@ -186,7 +186,25 @@ export async function onRequest({ request, env }) {
     page: '/us-personal-order-k7v2.html'
   };
 
-  const isUsOneTime = US_ORDER.enabled && country === US_ORDER.country;
+  const isUsOneTime =
+    US_ORDER.enabled && country === US_ORDER.country && usPersonal === true;
+
+  /*
+    US PRE-ORDER (Dec 2026)
+    Regular checkout from /preorder: pre-order items (+ paid garters) only.
+    Shipping €8 for 1 pair, €10 for 2+, free from €100 (items only).
+    US import duties prepaid by us: €15 per pair, as their own line.
+    To remove: delete this block and the isUsPreorder checks below,
+    and the United States button on preorder.html.
+  */
+  const isUsPreorder = country === 'US' && !isUsOneTime;
+
+  const US_PREORDER = {
+    shippingByPairs: [800, 1000],
+    shippingName: 'Tracked shipping to the US (from Amsterdam)',
+    dutiesPerPair: 1500,
+    dutiesName: 'US import duties (prepaid, nothing to pay on delivery)'
+  };
 
   /*
     type is used for the cart rules:
@@ -263,6 +281,7 @@ export async function onRequest({ request, env }) {
       !isUkPreorder &&
       !isCzPreorder &&
       !isUsOneTime &&
+      !isUsPreorder &&
       !isHkPreorder &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
@@ -392,6 +411,18 @@ export async function onRequest({ request, env }) {
     if (!matchesAllowedCart) {
       return json({
         error: 'This US order link is set up for a specific order. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isUsPreorder) {
+    const onlyPreorder = [...quantities.keys()].every(key =>
+      isPreorder(key) || key === 'leg-garters'
+    );
+
+    if (!onlyPreorder || !hasPreorderItem) {
+      return json({
+        error: 'US orders are open for the pre-order only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -614,6 +645,15 @@ export async function onRequest({ request, env }) {
     });
   }
 
+  if (isUsPreorder) {
+    lineItems.push({
+      name: US_PREORDER.dutiesName,
+      amount: US_PREORDER.dutiesPerPair,
+      productKey: 'us-import-duties',
+      quantity: countByType('mesh')
+    });
+  }
+
   /*
     Pre-order gift: off-white garters with cream, until the cut-off.
   */
@@ -634,17 +674,23 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  const subtotal = lineItems.reduce(
-    (sum, item) => sum + item.amount * item.quantity,
-    0
-  );
+  const subtotal = lineItems
+    .filter(item => item.productKey !== 'us-import-duties')
+    .reduce((sum, item) => sum + item.amount * item.quantity, 0);
 
   const qualifiesForFreeShipping =
     subtotal >= FREE_SHIPPING_FROM;
 
   const ukPairs = countByType('mesh');
 
-  const shipping = isHkPreorder
+  const shipping = isUsPreorder
+    ? (qualifiesForFreeShipping
+        ? { amount: 0, name: 'Free US shipping (from Amsterdam)' }
+        : {
+            amount: US_PREORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
+            name: US_PREORDER.shippingName
+          })
+    : isHkPreorder
     ? (qualifiesForFreeShipping
         ? { amount: 0, name: 'Free Hong Kong shipping (from Amsterdam)' }
         : {
@@ -685,6 +731,10 @@ export async function onRequest({ request, env }) {
   params.append('mode', 'payment');
   if (isUsOneTime) {
     params.append('metadata[us_duties]', String(US_ORDER.dutiesPerPair * countByType('mesh')));
+  }
+
+  if (isUsPreorder) {
+    params.append('metadata[us_duties]', String(US_PREORDER.dutiesPerPair * countByType('mesh')));
   }
 
   params.append(
@@ -767,7 +817,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder || isUsOneTime || isHkPreorder) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 
