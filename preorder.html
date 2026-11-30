@@ -465,27 +465,46 @@
       cursor: default;
     }
 
-    .ship-label {
-      margin-top: 18px;
-      font-size: 11px;
-      letter-spacing: 0.14em;
+    .ship-section {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .ship-heading {
+      font-size: 14px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.6);
+      color: #fff;
+    }
+
+    .ship-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .ship-small {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.7);
     }
 
     .country-select {
       width: 100%;
-      margin-top: 10px;
-      padding: 13px 12px;
+      margin-top: 12px;
+      padding: 14px 12px;
       background: #000;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.5);
+      border: 1px solid #fff;
       border-radius: 0;
       font-family: inherit;
       font-size: 14px;
     }
 
     .pickup-link { color: #fff; }
+    #euButton[hidden] { display: none; }
 
     .status {
       min-height: 20px;
@@ -685,8 +704,11 @@
     <p class="bag-note" id="bagNote"></p>
 
     <div id="checkoutArea" hidden>
-      <p class="bag-note" style="margin-top:18px;">Check out your pre-order: where should it go?</p>
-      <div class="ship-label">EU · usually 2–5 working days</div>
+      <p class="bag-note" style="margin-top:18px;">Where should it go? Shipping depends on your country and how many items you order. Free from €100.</p>
+
+      <div class="ship-section">
+      <div class="ship-heading">EU</div>
+      <div class="ship-sub">All 27 EU countries · usually 2–5 working days</div>
       <select id="euCountry" class="country-select" onchange="updateEuButton()">
           <option value="" selected disabled>Choose your country</option>
           <option value="NL">Netherlands</option>
@@ -718,17 +740,21 @@
           <option value="SE">Sweden</option>
       </select>
       <div class="countries">
-        <button type="button" class="btn" id="euButton" disabled onclick="checkoutEu()">Continue to checkout</button>
+        <button type="button" class="btn" id="euButton" hidden onclick="checkoutEu()">Continue to checkout</button>
       </div>
-      <div class="ship-label">Outside the EU</div>
+      <p class="ship-small"><a href="#" class="pickup-link" onclick="event.preventDefault(); checkout('NL', true)">Or pick up in Amsterdam (free)</a></p>
+      </div>
+
+      <div class="ship-section">
+      <div class="ship-heading">Outside the EU</div>
+      <div class="ship-sub">Direct checkout to the UK and Hong Kong · usually within 2 weeks</div>
       <div class="countries">
         <button type="button" class="btn secondary" onclick="openUkNotice()">United Kingdom</button>
         <button type="button" class="btn secondary" onclick="openHkNotice()">Hong Kong</button>
       </div>
-      <p class="bag-note">Shipping depends on your country and how many items you order. Free from €100.</p>
-      <p class="bag-note"><a href="#" class="pickup-link" onclick="event.preventDefault(); checkout('NL', true)">Pick up in Amsterdam (free)</a></p>
+      <p class="ship-small">Shipping somewhere else, like the US or Canada? We ship there too: message us on <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a> and we'll set up your order.</p>
+      </div>
       <p class="status" id="status"></p>
-      <p class="bag-note">Other countries? Message us on <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" style="color:#fff;">Instagram</a>.</p>
     </div>
   </aside>
 
@@ -1029,6 +1055,7 @@
       const button = document.getElementById('euButton');
       if (!country) return;
       const price = shippingFor(country);
+      button.hidden = false;
       button.disabled = false;
       button.textContent = `Continue · ${price === 0 ? 'free shipping' : '€' + price + ' shipping'}`;
     }

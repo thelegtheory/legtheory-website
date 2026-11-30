@@ -605,12 +605,30 @@
       display: flex;
     }
 
-    .ship-label {
-      margin: 18px 0 8px;
-      font-size: 11px;
-      letter-spacing: 0.14em;
+    .ship-section {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .ship-heading {
+      font-size: 14px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.6);
+      color: #fff;
+    }
+
+    .ship-sub {
+      margin: 6px 0 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .ship-small {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.7);
     }
 
     .country-select {
@@ -619,13 +637,14 @@
       padding: 13px 12px;
       background: #000;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.5);
+      border: 1px solid #fff;
       border-radius: 0;
       font-family: inherit;
       font-size: 14px;
     }
 
     #euButton:disabled { opacity: 0.45; cursor: default; }
+    #euButton[hidden] { display: none; }
 
     .pickup-link { color: inherit; }
 
@@ -1632,7 +1651,9 @@
         id="shippingNote"
       ></div>
 
-      <div class="ship-label">EU · usually 2–5 working days</div>
+      <div class="ship-section" style="border-top:none; padding-top:0;">
+      <div class="ship-heading">EU</div>
+      <div class="ship-sub">All 27 EU countries · usually 2–5 working days</div>
 
       <select id="euCountry" class="country-select" onchange="updateEuButton()">
         <option value="" selected disabled>Choose your country</option>
@@ -1668,21 +1689,25 @@
       <button
         class="copy-button primary"
         id="euButton"
-        disabled
+        hidden
         onclick="checkoutEu()"
       >
         Continue to checkout
       </button>
 
-      <div class="ship-label">Outside the EU</div>
-
-      <div class="cart-note">
-        UK and other countries: order via
-        <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" style="color:inherit;">Instagram</a>.
+      <div class="ship-small">
+        <a href="#" class="pickup-link" onclick="event.preventDefault(); startCheckout('NL', true)">Or pick up in Amsterdam (free)</a>
+      </div>
       </div>
 
-      <div class="cart-note" style="margin-top:18px;">
-        <a href="#" class="pickup-link" onclick="event.preventDefault(); startCheckout('NL', true)">Pick up in Amsterdam (free)</a>
+      <div class="ship-section">
+      <div class="ship-heading">Outside the EU</div>
+      <div class="ship-sub">UK, US, Canada and more</div>
+      <div class="ship-small">
+        We ship there too: message us on
+        <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a>
+        and we'll set up your order with shipping (and any import costs) included.
+      </div>
       </div>
 
     </div>
@@ -2660,7 +2685,7 @@
 
       document.getElementById('euCountry').value = '';
       const euButton = document.getElementById('euButton');
-      euButton.disabled = true;
+      euButton.hidden = true;
       euButton.textContent = 'Continue to checkout';
 
       renderShippingNote('shippingNote');
@@ -2727,6 +2752,7 @@
       const rates = EU_SHIPPING[country] || EU_DEFAULT;
       const price = qualifiesForFreeShipping() ? 0 : rates[cartPairs() >= 2 ? 1 : 0];
       const button = document.getElementById('euButton');
+      button.hidden = false;
       button.disabled = false;
       button.textContent = `Continue · ${price === 0 ? 'free shipping' : formatEuro(price) + ' shipping'}`;
     }
