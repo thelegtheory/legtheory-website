@@ -341,8 +341,9 @@ export async function onRequestPost({
   */
   for (const item of cart) {
     if (PREORDER_KEYS.includes(item.product)) {
-      /* December batch cap: reduce 'po-<key>' if that row exists */
-      if (!item.gift) {
+      /* December batch cap: reduce 'po-<key>' if that row exists
+         (gifts count too, e.g. off-white garters given with cream) */
+      {
         await env.DB
           .prepare(`
             UPDATE inventory
