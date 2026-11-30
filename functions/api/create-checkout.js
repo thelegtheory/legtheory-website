@@ -122,6 +122,19 @@ export async function onRequest({ request, env }) {
   };
 
   /*
+    HONG KONG PRE-ORDER (Dec 2026)
+    Pre-order items (+ garters) only, tracked letterbox from Amsterdam.
+    No import duty or VAT on clothing in Hong Kong.
+    1 item €9, 2+ items €12 (PostNL €8.15 / €10.95); free from €100.
+  */
+  const isHkPreorder = country === 'HK';
+
+  const HK_PREORDER_SHIPPING = {
+    byItems: [900, 1200],
+    name: 'Hong Kong tracked shipping (from Amsterdam)'
+  };
+
+  /*
     PRE-ORDER (Nov 2026)
     Keep in sync with PREORDER in collection.html, check-stock.js
     and stripe-webhook.js.
@@ -250,6 +263,7 @@ export async function onRequest({ request, env }) {
       !isUkPreorder &&
       !isCzPreorder &&
       !isUsOneTime &&
+      !isHkPreorder &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
   ) {
@@ -378,6 +392,18 @@ export async function onRequest({ request, env }) {
     if (!matchesAllowedCart) {
       return json({
         error: 'This US order link is set up for a specific order. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isHkPreorder) {
+    const onlyPreorder = [...quantities.keys()].every(key =>
+      isPreorder(key) || key === 'leg-garters'
+    );
+
+    if (!onlyPreorder || !hasPreorderItem) {
+      return json({
+        error: 'Hong Kong orders are open for the pre-order only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -618,7 +644,14 @@ export async function onRequest({ request, env }) {
 
   const ukPairs = countByType('mesh');
 
-  const shipping = isUsOneTime
+  const shipping = isHkPreorder
+    ? (qualifiesForFreeShipping
+        ? { amount: 0, name: 'Free Hong Kong shipping (from Amsterdam)' }
+        : {
+            amount: HK_PREORDER_SHIPPING.byItems[countByType('mesh') >= 2 ? 1 : 0],
+            name: HK_PREORDER_SHIPPING.name
+          })
+    : isUsOneTime
     ? { amount: US_ORDER.shippingByPairs[countByType('mesh')], name: US_ORDER.shippingName }
     : isUkOneTime
     ? { amount: UK_ORDER.amount, name: UK_ORDER.name }
@@ -734,7 +767,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder || isUsOneTime) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime || isHkPreorder) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 

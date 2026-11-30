@@ -468,6 +468,7 @@ export async function onRequestPost({
     GB: 'the United Kingdom',
     CZ: 'the Czech Republic',
     US: 'the United States',
+    HK: 'Hong Kong',
     AT: 'Austria', IE: 'Ireland', LU: 'Luxembourg', ES: 'Spain',
     PT: 'Portugal', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus',
     DK: 'Denmark', EE: 'Estonia', FI: 'Finland', GR: 'Greece',

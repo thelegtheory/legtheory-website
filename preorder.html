@@ -657,7 +657,7 @@
         <li>Everything ships by 15 December. If anything changes on our side, we'll let you know right away.</li>
         <li>Short version: made for pre-orders only. The pre-order has ended.</li>
         <li>Cream: off-white garters are free with pre-orders until 15 November.</li>
-        <li>Shipping to all EU countries and the UK*. Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
+        <li>Shipping to all EU countries (usually 2–5 working days), the UK* and Hong Kong (no import VAT or duty). Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
       </ul>
       <p style="font-size:12px; color:rgba(255,255,255,0.55);">
         * UK orders ship from Amsterdam, up to 4 pairs per order (to stay under the
@@ -686,7 +686,7 @@
 
     <div id="checkoutArea" hidden>
       <p class="bag-note" style="margin-top:18px;">Check out your pre-order: where should it go?</p>
-      <div class="ship-label">EU</div>
+      <div class="ship-label">EU · usually 2–5 working days</div>
       <select id="euCountry" class="country-select" onchange="updateEuButton()">
           <option value="" selected disabled>Choose your country</option>
           <option value="NL">Netherlands</option>
@@ -723,6 +723,7 @@
       <div class="ship-label">Outside the EU</div>
       <div class="countries">
         <button type="button" class="btn secondary" onclick="openUkNotice()">United Kingdom</button>
+        <button type="button" class="btn secondary" onclick="openHkNotice()">Hong Kong</button>
       </div>
       <p class="bag-note">Shipping depends on your country and how many items you order. Free from €100.</p>
       <p class="bag-note"><a href="#" class="pickup-link" onclick="event.preventDefault(); checkout('NL', true)">Pick up in Amsterdam (free)</a></p>
@@ -739,9 +740,9 @@
   <div class="modal" id="ukNotice" role="dialog" aria-modal="true" aria-labelledby="ukTitle" hidden>
     <h3 id="ukTitle">Shipping to the UK</h3>
     <p>
-      Your order ships from Amsterdam by tracked post; the shipping cost is shown at
-      checkout (free over €100). Up to 4 pairs per UK order, to stay under the UK
-      customs-duty limit.
+      Your order ships from Amsterdam by tracked post and usually arrives within
+      4–6 working days. The shipping cost is shown at checkout (free over €100).
+      Up to 4 pairs per UK order, to stay under the UK customs-duty limit.
     </p>
     <p style="margin-top:10px;">
       Since Brexit, Royal Mail (UK post) may ask you to pay UK import VAT plus a
@@ -750,6 +751,25 @@
     </p>
     <button type="button" class="btn" onclick="proceedUk()">I understand, continue to checkout</button>
     <button type="button" class="btn secondary" onclick="closeUkNotice()">Back</button>
+  </div>
+
+
+  <!-- HONG KONG NOTICE -->
+
+  <div class="overlay modal-overlay" id="hkOverlay" onclick="closeHkNotice()"></div>
+
+  <div class="modal" id="hkNotice" role="dialog" aria-modal="true" aria-labelledby="hkTitle" hidden>
+    <h3 id="hkTitle">Shipping to Hong Kong</h3>
+    <p>
+      Your order ships from Amsterdam by tracked post and usually arrives within
+      1–2 weeks. Shipping: €9 for one item, €12 for two, free over €100.
+    </p>
+    <p style="margin-top:10px;">
+      Hong Kong has no import VAT or duty on clothing, so there's nothing extra
+      to pay on delivery.
+    </p>
+    <button type="button" class="btn" onclick="proceedHk()">Continue to checkout</button>
+    <button type="button" class="btn secondary" onclick="closeHkNotice()">Back</button>
   </div>
 
 
@@ -1028,6 +1048,21 @@
       document.getElementById('ukOverlay').classList.remove('open');
     }
 
+    function openHkNotice() {
+      document.getElementById('hkNotice').hidden = false;
+      document.getElementById('hkOverlay').classList.add('open');
+    }
+
+    function closeHkNotice() {
+      document.getElementById('hkNotice').hidden = true;
+      document.getElementById('hkOverlay').classList.remove('open');
+    }
+
+    function proceedHk() {
+      closeHkNotice();
+      checkout('HK');
+    }
+
     function proceedUk() {
       closeUkNotice();
       checkout('GB');
@@ -1036,6 +1071,7 @@
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
       if (!document.getElementById('ukNotice').hidden) closeUkNotice();
+      else if (!document.getElementById('hkNotice').hidden) closeHkNotice();
       else closeBag();
     });
 
