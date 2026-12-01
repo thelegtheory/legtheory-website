@@ -325,8 +325,7 @@
       Part of our December batch: ships by 15 December from Amsterdam with tracking,
       and usually arrives within 1–2 weeks after shipping.<br><br>
       Canada Post will collect import duty, HST and their handling fee when the parcel
-      arrives, around CAD 24 for one pair.<br><br>
-      Up to 2 pairs on this page. For more, just message us on Instagram.
+      arrives, around CAD 24 for one pair.
     </div>
 
     <div class="description">
@@ -356,8 +355,8 @@
       Garters gift and shipping are set on the server, not here.
     */
     const qty = { black: 0, cream: 0 };
-    const MAX = 2;
-    const SHIPPING = [8, 11];
+    const MAX = 10;
+    const SHIPPING = [8, 11, 17];
 
     function change(colour, delta) {
       const total = qty.black + qty.cream;
@@ -391,7 +390,7 @@
         btn.textContent = 'Choose your colour';
         return;
       }
-      const shipping = SHIPPING[total >= 2 ? 1 : 0];
+      const shipping = SHIPPING[Math.min(total, 3) - 1];
       const sum = 35 * total + shipping;
       rows.push(`<tr><td>Tracked shipping to Canada</td><td>€${shipping}</td></tr>`);
       rows.push(`<tr class="total"><td>Total</td><td>€${sum}</td></tr>`);

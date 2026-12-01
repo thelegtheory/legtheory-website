@@ -124,9 +124,9 @@ export async function onRequest({ request, env }) {
   /*
     CANADA (personal link, Dec 2026)
     Only from the hidden page canada-order-r5d9.html (caPersonal: true).
-    - long black and/or cream mesh, 1–2 pairs in total
+    - long black and/or cream mesh (no pair limit)
     - matching leg garters added as a gift (metadata only, not charged)
-    - tracked shipping €8 for 1 pair, €11 for 2
+    - tracked shipping €8 for 1 pair, €11 for 2, €17 for 3+
     - customer pays Canadian duty + HST + Canada Post fee on delivery
     To remove: set enabled to false (or delete this block, the CA checks
     below and the hidden page).
@@ -134,8 +134,9 @@ export async function onRequest({ request, env }) {
   const CA_ORDER = {
     enabled: true,
     allowed: ['mesh-long', 'mesh-cream'],
-    maxPairs: 2,
-    shippingByPairs: [800, 1100],
+    maxPairs: 10,
+    /* 1 pair, 2 pairs, 3+ pairs (PostNL €8.05 / €10.80 / up to €16.65) */
+    shippingByPairs: [800, 1100, 1700],
     shippingName: 'Tracked shipping to Canada (from Amsterdam)',
     giftGarters: { 'mesh-long': 'leg-garters', 'mesh-cream': 'leg-garters-white' },
     page: '/canada-order-r5d9.html'
@@ -444,7 +445,7 @@ export async function onRequest({ request, env }) {
 
     if (!keys.every(key => CA_ORDER.allowed.includes(key)) || pairs < 1 || pairs > CA_ORDER.maxPairs) {
       return json({
-        error: 'This Canada order link is for up to 2 pairs of the long mesh legwear. For more, DM us on Instagram.'
+        error: 'This Canada order link is for the long mesh legwear (black or cream). Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -735,7 +736,7 @@ export async function onRequest({ request, env }) {
 
   const shipping = isCaOneTime
     ? {
-        amount: CA_ORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
+        amount: CA_ORDER.shippingByPairs[Math.min(countByType('mesh'), 3) - 1],
         name: CA_ORDER.shippingName
       }
     : isUsPreorder
