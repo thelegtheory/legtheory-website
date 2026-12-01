@@ -469,6 +469,7 @@ export async function onRequestPost({
     CZ: 'the Czech Republic',
     US: 'the United States',
     HK: 'Hong Kong',
+    CA: 'Canada',
     AT: 'Austria', IE: 'Ireland', LU: 'Luxembourg', ES: 'Spain',
     PT: 'Portugal', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus',
     DK: 'Denmark', EE: 'Estonia', FI: 'Finland', GR: 'Greece',
@@ -539,6 +540,10 @@ export async function onRequestPost({
       ? `Your order includes pre-order items, so everything ships together
          by ${PREORDER_SHIPS_BY}. We'll send you the tracking link as soon
          as it's on its way.` +
+        (address.country === 'CA'
+          ? ` Canada Post will collect import duty, HST and their handling
+             fee when the parcel arrives.`
+          : '') +
         (address.country === 'US'
           ? ` US import duties are prepaid by us, so there's nothing extra
              to pay on delivery.`

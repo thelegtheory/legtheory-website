@@ -21,7 +21,7 @@ export async function onRequest({ request, env }) {
     return json({ error: 'Invalid request' }, 400);
   }
 
-  const { country, product, items, usPersonal } = body || {};
+  const { country, product, items, usPersonal, caPersonal } = body || {};
 
   /* Amsterdam pickup chosen on the pre-order page (NL only) */
   const isPickup = body?.pickup === true && country === 'NL';
@@ -120,6 +120,28 @@ export async function onRequest({ request, env }) {
     more: 1100,
     name: 'EU Shipping'
   };
+
+  /*
+    CANADA (personal link, Dec 2026)
+    Only from the hidden page canada-order-r5d9.html (caPersonal: true).
+    - long black and/or cream mesh, 1–2 pairs in total
+    - matching leg garters added as a gift (metadata only, not charged)
+    - tracked shipping €8 for 1 pair, €11 for 2
+    - customer pays Canadian duty + HST + Canada Post fee on delivery
+    To remove: set enabled to false (or delete this block, the CA checks
+    below and the hidden page).
+  */
+  const CA_ORDER = {
+    enabled: true,
+    allowed: ['mesh-long', 'mesh-cream'],
+    maxPairs: 2,
+    shippingByPairs: [800, 1100],
+    shippingName: 'Tracked shipping to Canada (from Amsterdam)',
+    giftGarters: { 'mesh-long': 'leg-garters', 'mesh-cream': 'leg-garters-white' },
+    page: '/canada-order-r5d9.html'
+  };
+
+  const isCaOneTime = CA_ORDER.enabled && country === 'CA' && caPersonal === true;
 
   /*
     HONG KONG PRE-ORDER (Dec 2026)
@@ -283,6 +305,7 @@ export async function onRequest({ request, env }) {
       !isUsOneTime &&
       !isUsPreorder &&
       !isHkPreorder &&
+      !isCaOneTime &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
   ) {
@@ -411,6 +434,17 @@ export async function onRequest({ request, env }) {
     if (!matchesAllowedCart) {
       return json({
         error: 'This US order link is set up for a specific order. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isCaOneTime) {
+    const keys = [...quantities.keys()];
+    const pairs = keys.reduce((sum, key) => sum + quantities.get(key), 0);
+
+    if (!keys.every(key => CA_ORDER.allowed.includes(key)) || pairs < 1 || pairs > CA_ORDER.maxPairs) {
+      return json({
+        error: 'This Canada order link is for up to 2 pairs of the long mesh legwear. For more, DM us on Instagram.'
       }, 400);
     }
   }
@@ -645,6 +679,22 @@ export async function onRequest({ request, env }) {
     });
   }
 
+  if (isCaOneTime) {
+    for (const [meshKey, garterKey] of Object.entries(CA_ORDER.giftGarters)) {
+      const pairs = quantities.get(meshKey) || 0;
+
+      if (pairs > 0) {
+        metadataCart.push({ product: garterKey, quantity: pairs, gift: true });
+
+        const meshLine = lineItems.find(item => item.productKey === meshKey);
+
+        if (meshLine) {
+          meshLine.name = `${meshLine.name} (+ leg garters as a gift)`;
+        }
+      }
+    }
+  }
+
   if (isUsPreorder) {
     lineItems.push({
       name: US_PREORDER.dutiesName,
@@ -683,7 +733,12 @@ export async function onRequest({ request, env }) {
 
   const ukPairs = countByType('mesh');
 
-  const shipping = isUsPreorder
+  const shipping = isCaOneTime
+    ? {
+        amount: CA_ORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
+        name: CA_ORDER.shippingName
+      }
+    : isUsPreorder
     ? (qualifiesForFreeShipping
         ? { amount: 0, name: 'Free US shipping (from Amsterdam)' }
         : {
@@ -748,7 +803,9 @@ export async function onRequest({ request, env }) {
 
   params.append(
     'cancel_url',
-    isUsOneTime
+    isCaOneTime
+      ? `${origin}${CA_ORDER.page}?checkout=cancelled`
+      : isUsOneTime
       ? `${origin}${quantities.has('mesh-cream') ? '/us-personal-order-b3c8.html' : US_ORDER.page}?checkout=cancelled`
       : isUkOneTime
       ? `${origin}${UK_ORDER.page}?checkout=cancelled`
@@ -817,7 +874,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder || isCaOneTime) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 
