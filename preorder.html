@@ -1225,17 +1225,23 @@
           saveBag();
         }
 
-        /* December batch sold out: disable the button, show a calm note */
-        const soldOut = (cap, button, note) => {
+        /* Batch closed: disable the button, show a calm note.
+           Black (Dec 2026): 2 pairs held back for quality control, so the
+           cap reaching 0 means "paused", not sold out. */
+        const soldOut = (cap, button, note, label, text) => {
           if (availability[cap] !== 0) return;
           const b = document.getElementById(button);
           b.disabled = true;
-          b.textContent = 'December batch sold out';
-          document.getElementById(note).textContent =
-            'More pieces arrive in early 2027. Follow us on Instagram for the update.';
+          b.textContent = label;
+          document.getElementById(note).textContent = text;
         };
-        soldOut('po-mesh-long', 'blackAdd', 'blackAdded');
-        soldOut('po-mesh-cream', 'creamAdd', 'creamAdded');
+        soldOut('po-mesh-long', 'blackAdd', 'blackAdded',
+          'Black · paused for quality check',
+          "We're keeping a few pairs aside to make sure every existing order is covered. " +
+          'Any remaining pairs will be back here mid-December. Cream is still available.');
+        soldOut('po-mesh-cream', 'creamAdd', 'creamAdded',
+          'December batch sold out',
+          'More pieces arrive in early 2027. Follow us on Instagram for the update.');
       })
       .catch(() => { /* keep the add-on visible */ });
 
