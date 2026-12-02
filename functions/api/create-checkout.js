@@ -145,6 +145,15 @@ export async function onRequest({ request, env }) {
   const isCaOneTime = CA_ORDER.enabled && country === 'CA' && caPersonal === true;
 
   /*
+    CANADA PRE-ORDER (Dec 2026), regular checkout from /preorder.
+    Pre-order items (+ paid garters). Shipping €8 / €11 / €17 for 1 / 2 / 3+
+    pairs, free from €100. Duty, sales tax and Canada Post fee are paid by
+    the customer on delivery.
+  */
+  const isCaPreorder = country === 'CA' && !isCaOneTime;
+  const CA_PREORDER_SHIPPING = [800, 1100, 1700];
+
+  /*
     HONG KONG PRE-ORDER (Dec 2026)
     Pre-order items (+ garters) only, tracked letterbox from Amsterdam.
     No import duty or VAT on clothing in Hong Kong.
@@ -307,6 +316,7 @@ export async function onRequest({ request, env }) {
       !isUsPreorder &&
       !isHkPreorder &&
       !isCaOneTime &&
+      !isCaPreorder &&
       !Object.prototype.hasOwnProperty.call(SHIPPING, country)
     )
   ) {
@@ -446,6 +456,18 @@ export async function onRequest({ request, env }) {
     if (!keys.every(key => CA_ORDER.allowed.includes(key)) || pairs < 1 || pairs > CA_ORDER.maxPairs) {
       return json({
         error: 'This Canada order link is for the long mesh legwear (black or cream). Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isCaPreorder) {
+    const onlyPreorder = [...quantities.keys()].every(key =>
+      isPreorder(key) || key === 'leg-garters'
+    );
+
+    if (!onlyPreorder || !hasPreorderItem) {
+      return json({
+        error: 'Canada orders are open for the pre-order only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -734,7 +756,14 @@ export async function onRequest({ request, env }) {
 
   const ukPairs = countByType('mesh');
 
-  const shipping = isCaOneTime
+  const shipping = isCaPreorder
+    ? (qualifiesForFreeShipping
+        ? { amount: 0, name: 'Free shipping to Canada (from Amsterdam)' }
+        : {
+            amount: CA_PREORDER_SHIPPING[Math.min(countByType('mesh'), 3) - 1],
+            name: 'Tracked shipping to Canada (from Amsterdam)'
+          })
+    : isCaOneTime
     ? {
         amount: CA_ORDER.shippingByPairs[Math.min(countByType('mesh'), 3) - 1],
         name: CA_ORDER.shippingName
@@ -875,7 +904,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder || isCaOneTime) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder || isCaOneTime || isCaPreorder) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 

@@ -571,7 +571,7 @@
       <button type="button" class="tile" onclick="openProduct('cream')">
         <img src="Cream1.jpg" alt="Cream sheer mesh fabric, preview from our supplier">
         <div class="tile-name">Cream</div>
-        <div class="tile-meta">€35 · Limited colour<br>Garters free until 15 Nov</div>
+        <div class="tile-meta">€35 · Limited colour</div>
       </button>
     </div>
 
@@ -605,7 +605,7 @@
         <img src="Garters1.jpg" alt="Black leg garter with gold buckle">
         <span>
           Add a pair of black leg garters — €2
-          <small>Recommended below 52 cm thigh, or if you fold the top over.</small>
+          <small>For extra hold, especially on slimmer thighs (below 52 cm) or if you fold the top over. Also lovely on their own.</small>
         </span>
       </button>
 
@@ -647,7 +647,7 @@
         <img src="GartersWhite1.jpg" alt="Off-white leg garter with gold rings">
         <span>
           Add a pair of off-white leg garters — €2
-          <small>Recommended below 52 cm thigh, or if you fold the top over.</small>
+          <small>For extra hold, especially on slimmer thighs (below 52 cm) or if you fold the top over. Also lovely on their own.</small>
         </span>
       </button>
 
@@ -665,7 +665,7 @@
       <ul>
         <li>Material: 90% polyamide, 10% elastane</li>
         <li>Length: long 95 cm (short 80 cm: pre-order has ended)</li>
-        <li>Upper-thigh fit: tested on 52–67 cm circumference. Above 67 cm? Message us before ordering.</li>
+        <li>Upper-thigh fit: tested on 52–67 cm circumference. Below 52 cm, we strongly recommend adding the adjustable leg garters. Above 67 cm, message us before ordering.</li>
         <li>Long ribbon ties at the top of each leg: knot at the side, wrap around the waist, tie to your shorts, or leave them loose.</li>
       </ul>
 
@@ -681,12 +681,13 @@
       <ul>
         <li>Everything ships by 15 December. If anything changes on our side, we'll let you know right away.</li>
         <li>Short version: made for pre-orders only. The pre-order has ended.</li>
-        <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK<sup>1</sup>, the US<sup>2</sup> and Hong Kong. Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
+        <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK<sup>1</sup>, the US<sup>2</sup>, Canada<sup>3</sup> and Hong Kong. Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
       </ul>
       <p style="font-size:12px; color:rgba(255,255,255,0.55);">
         <sup>1</sup> UK: up to 4 pairs per order. You may be asked to pay UK import VAT plus a
         handling fee before delivery; more info at checkout.<br>
-        <sup>2</sup> US: import duties are added at checkout, so there's nothing extra to pay on delivery.
+        <sup>2</sup> US: import duties are added at checkout, so there's nothing extra to pay on delivery.<br>
+        <sup>3</sup> Canada: import duty, sales tax and a handling fee are collected on delivery; more info at checkout.
       </p>
 
     </section>
@@ -751,10 +752,11 @@
 
       <div class="ship-section">
       <div class="ship-heading">Outside the EU</div>
-      <div class="ship-sub">Direct checkout to the UK, US and Hong Kong · arrives within 2 weeks after shipping</div>
+      <div class="ship-sub">Direct checkout to the UK, US, Canada and Hong Kong · arrives within 2 weeks after shipping</div>
       <div class="countries">
         <button type="button" class="btn secondary" onclick="openUkNotice()">United Kingdom</button>
         <button type="button" class="btn secondary" onclick="openUsNotice()">United States</button>
+        <button type="button" class="btn secondary" onclick="openCaNotice()">Canada</button>
         <button type="button" class="btn secondary" onclick="openHkNotice()">Hong Kong</button>
       </div>
       <p class="ship-small">Country not listed? Message us on <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a> and we'll look into it for you. We add new countries as you ask, so yours could be next.</p>
@@ -802,6 +804,26 @@
     </p>
     <button type="button" class="btn" onclick="proceedUs()">Continue to checkout</button>
     <button type="button" class="btn secondary" onclick="closeUsNotice()">Back</button>
+  </div>
+
+
+  <!-- CANADA NOTICE -->
+
+  <div class="overlay modal-overlay" id="caOverlay" onclick="closeCaNotice()"></div>
+
+  <div class="modal" id="caNotice" role="dialog" aria-modal="true" aria-labelledby="caTitle" hidden>
+    <h3 id="caTitle">Shipping to Canada</h3>
+    <p>
+      Your order ships from Amsterdam by tracked post and usually arrives within
+      1–2 weeks after shipping. Shipping: €8 for one pair, €11 for two, €17 for three or more,
+      free over €100.
+    </p>
+    <p style="margin-top:10px;">
+      Canada Post will collect import duty, sales tax and a handling fee on delivery:
+      around CAD 19–25 for one pair, depending on your province.
+    </p>
+    <button type="button" class="btn" onclick="proceedCa()">I understand, continue</button>
+    <button type="button" class="btn secondary" onclick="closeCaNotice()">Back</button>
   </div>
 
 
@@ -1115,6 +1137,21 @@
       checkout('US');
     }
 
+    function openCaNotice() {
+      document.getElementById('caNotice').hidden = false;
+      document.getElementById('caOverlay').classList.add('open');
+    }
+
+    function closeCaNotice() {
+      document.getElementById('caNotice').hidden = true;
+      document.getElementById('caOverlay').classList.remove('open');
+    }
+
+    function proceedCa() {
+      closeCaNotice();
+      checkout('CA');
+    }
+
     function openHkNotice() {
       document.getElementById('hkNotice').hidden = false;
       document.getElementById('hkOverlay').classList.add('open');
@@ -1140,6 +1177,7 @@
       if (!document.getElementById('ukNotice').hidden) closeUkNotice();
       else if (!document.getElementById('hkNotice').hidden) closeHkNotice();
       else if (!document.getElementById('usNotice').hidden) closeUsNotice();
+      else if (!document.getElementById('caNotice').hidden) closeCaNotice();
       else closeBag();
     });
 
