@@ -132,7 +132,7 @@ export async function onRequest({ request, env }) {
     below and the hidden page).
   */
   const CA_ORDER = {
-    enabled: true,
+    enabled: false,
     allowed: ['mesh-long', 'mesh-cream'],
     maxPairs: 10,
     /* 1 pair, 2 pairs, 3+ pairs (PostNL €8.05 / €10.80 / up to €16.65) */
@@ -201,7 +201,7 @@ export async function onRequest({ request, env }) {
     checks below and the hidden page).
   */
   const US_ORDER = {
-    enabled: true,
+    enabled: false,
     country: 'US',
     /* allowed carts (exact quantities) */
     allowedCarts: [
