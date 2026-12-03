@@ -328,6 +328,19 @@
     .details ul { margin: 0 0 14px 18px; }
     .details li { margin-bottom: 6px; }
 
+    .details .mesh-intro { padding-top: 14px; color: rgba(255,255,255,0.85); }
+    .info-folds { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); }
+    .info-folds details { border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .info-folds summary {
+      list-style: none; cursor: pointer; padding: 16px 0;
+      font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: #fff; display: flex; justify-content: space-between;
+    }
+    .info-folds summary::-webkit-details-marker { display: none; }
+    .info-folds summary::after { content: '+'; color: rgba(255,255,255,0.6); }
+    .info-folds details[open] summary::after { content: '–'; }
+    .info-folds .fold-body { padding: 0 0 18px; font-size: 14px; }
+
     /* BAG (slide-in panel) */
 
     .overlay {
@@ -661,24 +674,45 @@
 
     <section class="details" id="details" hidden>
 
-      <h3 class="section-heading">Details</h3>
-      <ul>
-        <li>Material: fine, very stretchy 20D mesh (90% polyamide, 10% elastane)</li>
+      <div class="mesh-intro">
+        <p>
+          A long, flared silhouette in fine sheer mesh. Fitted through the thigh and
+          opening into a full flare that falls over the platform, it moves with every
+          step and spin.
+        </p>
+        <p>
+          Fine and featherlight, the mesh stretches with you and breathes through
+          every routine, with a soft, second-skin feel against the leg.
+        </p>
+      </div>
+
+      <div class="info-folds">
+        <details>
+          <summary>Details</summary>
+          <div class="fold-body">
+            <ul>
+        <li>Material: featherlight 20D mesh (90% polyamide, 10% elastane)</li>
         <li>Length: long 95 cm (short 80 cm: pre-order has ended)</li>
         <li>Upper-thigh fit: tested on 52–67 cm circumference. Below 52 cm, we strongly recommend adding the adjustable leg garters. Above 67 cm, message us before ordering.</li>
         <li>Long ribbon ties at the top of each leg: knot at the side, wrap around the waist, tie to your shorts, or leave them loose.</li>
       </ul>
-
-      <h3 class="section-heading">Finding your length</h3>
-      <p>
+          </div>
+        </details>
+        <details>
+          <summary>Finding your length</summary>
+          <div class="fold-body">
+            <p>
         Measure in your heels, from the very top of your inner thigh down to where
         you want the mesh to finish, so there are no surprises. The long version (95 cm)
         gives a dramatic drape over the platform. Not sure? DM us
         and we'll help you choose.
       </p>
-
-      <h3 class="section-heading">How the pre-order works</h3>
-      <ul>
+          </div>
+        </details>
+        <details>
+          <summary>How the pre-order works</summary>
+          <div class="fold-body">
+            <ul>
         <li>Everything ships by 15 December. If anything changes on our side, we'll let you know right away.</li>
         <li>Short version: made for pre-orders only. The pre-order has ended.</li>
         <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK<sup>1</sup>, the US<sup>2</sup>, Canada<sup>3</sup> and Hong Kong. Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
@@ -689,6 +723,9 @@
         <sup>2</sup> US: import duties are added at checkout, so there's nothing extra to pay on delivery.<br>
         <sup>3</sup> Canada: import duty, sales tax and a handling fee are collected on delivery; more info at checkout.
       </p>
+          </div>
+        </details>
+      </div>
 
     </section>
 
