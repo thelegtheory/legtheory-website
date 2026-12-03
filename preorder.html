@@ -328,6 +328,7 @@
     .details ul { margin: 0 0 14px 18px; }
     .details li { margin-bottom: 6px; }
 
+    .black-only[hidden] { display: none !important; }
     .details .mesh-intro { padding-top: 14px; color: rgba(255,255,255,0.85); }
     .info-folds { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); }
     .info-folds details { border-bottom: 1px solid rgba(255,255,255,0.15); }
@@ -692,7 +693,7 @@
           <div class="fold-body">
             <ul>
         <li>Material: featherlight 20D mesh (90% polyamide, 10% elastane)</li>
-        <li>Length: long 95 cm (short 80 cm: pre-order has ended)</li>
+        <li>Length: long 95 cm<span class="black-only"> (short 80 cm: pre-order has ended)</span></li>
         <li>Upper-thigh fit: tested on 52–67 cm circumference. Below 52 cm, we strongly recommend adding the adjustable leg garters. Above 67 cm, message us before ordering.</li>
         <li>Long ribbon ties at the top of each leg: knot at the side, wrap around the waist, tie to your shorts, or leave them loose.</li>
       </ul>
@@ -714,7 +715,7 @@
           <div class="fold-body">
             <ul>
         <li>Everything ships by 15 December. If anything changes on our side, we'll let you know right away.</li>
-        <li>Short version: made for pre-orders only. The pre-order has ended.</li>
+        <li class="black-only">Short version: made for pre-orders only. The pre-order has ended.</li>
         <li>Shipping to all EU countries (arrives 2–5 working days after shipping), the UK<sup>1</sup>, the US<sup>2</sup>, Canada<sup>3</sup> and Hong Kong. Free shipping on orders over €100. Or pick up in Amsterdam: we'll message you to arrange a time and place.</li>
       </ul>
       <p style="font-size:12px; color:rgba(255,255,255,0.55);">
@@ -1291,6 +1292,7 @@
         document.getElementById(id).hidden = id !== name;
       });
       document.getElementById('details').hidden = false;
+      document.querySelectorAll('.black-only').forEach(el => { el.hidden = name !== 'black'; });
       if (push) history.pushState(null, '', `#${name}`);
       window.scrollTo({ top: 0 });
     }
