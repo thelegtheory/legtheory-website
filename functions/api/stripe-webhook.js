@@ -431,9 +431,7 @@ export async function onRequestPost({
 
       const giftNote = item.gift ? ' (gift)' : '';
       const preorderNote =
-        PREORDER_KEYS.includes(item.product) && !item.gift
-          ? ' · pre-order'
-          : '';
+''; /* Dec 2026: batch in stock, no pre-order label */
 
       return `
         <li style="margin-bottom:8px;">
@@ -531,15 +529,13 @@ export async function onRequestPost({
   const dispatchNote =
     isPickup
       ? (hasPreorder
-          ? `You chose pickup in Amsterdam. Your order includes pre-order
-             items, so we'll message you to arrange a pickup time once
-             everything is in, by ${PREORDER_SHIPS_BY}.`
+          ? `You chose pickup in Amsterdam. We'll message you shortly to
+             arrange a pickup time.`
           : `You chose pickup in Amsterdam. We'll message you shortly to
              arrange a pickup time.`)
       : hasPreorder
-      ? `Your order includes pre-order items, so everything ships together
-         by ${PREORDER_SHIPS_BY}. We'll send you the tracking link as soon
-         as it's on its way.` +
+      ? `We'll ship your order within 1–2 working days and send you the
+         tracking link as soon as it's on its way.` +
         (address.country === 'CA'
           ? ` Canada Post will collect import duty, HST and their handling
              fee when the parcel arrives.`

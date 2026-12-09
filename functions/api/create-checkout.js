@@ -409,7 +409,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'UK orders are open for the pre-order only. Questions? DM us on Instagram.'
+        error: 'UK orders are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
 
@@ -431,7 +431,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Czech Republic orders are open for the pre-order only. Questions? DM us on Instagram.'
+        error: 'Czech Republic orders are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -467,7 +467,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Canada orders are open for the pre-order only. Questions? DM us on Instagram.'
+        error: 'Canada orders are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -479,7 +479,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'US orders are open for the pre-order only. Questions? DM us on Instagram.'
+        error: 'US orders are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -491,14 +491,14 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Hong Kong orders are open for the pre-order only. Questions? DM us on Instagram.'
+        error: 'Hong Kong orders are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
 
   if (hasPreorderItem && hasSleeves) {
     return json({
-      error: 'Pre-order items check out separately from the leg sleeves.'
+      error: 'The mesh legwear checks out separately from the leg sleeves.'
     }, 400);
   }
 
@@ -584,14 +584,14 @@ export async function onRequest({ request, env }) {
       if (capRow && Number(capRow.stock) < quantity) {
         return json({
           error: Number(capRow.stock) <= 0
-            ? `${selectedProduct.name}: the December batch is sold out. More pieces arrive in early 2027.`
-            : `${selectedProduct.name}: only ${Number(capRow.stock)} left in the December batch.`
+            ? `${selectedProduct.name} is sold out.`
+            : `${selectedProduct.name}: only ${Number(capRow.stock)} left.`
         }, 400);
       }
 
       checkoutItems.push({
         ...selectedProduct,
-        name: `${selectedProduct.name} · Pre-order (ships by ${PREORDER.shipsBy})`,
+        name: selectedProduct.name,
         productKey,
         quantity
       });
