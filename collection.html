@@ -1717,13 +1717,31 @@
 
       <div class="ship-section">
       <div class="ship-heading">Outside the EU</div>
-      <div class="ship-sub">UK, US, Canada and more</div>
+      <div class="ship-sub">Mesh legwear and garters</div>
+
+      <select id="intlCountry" class="country-select" onchange="updateIntlNotice()">
+        <option value="" selected disabled>Choose your country</option>
+        <option value="GB">United Kingdom</option>
+        <option value="US">United States</option>
+        <option value="CA">Canada</option>
+        <option value="HK">Hong Kong</option>
+      </select>
+
+      <div class="ship-small" id="intlNotice" hidden></div>
+
+      <button
+        class="copy-button primary"
+        id="intlButton"
+        hidden
+        onclick="checkoutIntl()"
+      >
+        I understand, continue to checkout
+      </button>
+
       <div class="ship-small">
-        We ship there too: message us on
+        Country not listed? Message us on
         <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a>
-        and we'll set up your order with shipping (and any import costs) included.
-        Country not listed? Message us too and we'll look into it. We add new countries
-        as you ask, so yours could be next.
+        and we'll look into it for you. We add new countries as you ask, so yours could be next.
       </div>
       </div>
 
@@ -2720,6 +2738,8 @@
       closeCart();
 
       document.getElementById('euCountry').value = '';
+      document.getElementById('intlCountry').value = '';
+      updateIntlNotice();
       const euButton = document.getElementById('euButton');
       euButton.hidden = true;
       euButton.textContent = 'Continue to checkout';
@@ -2791,6 +2811,28 @@
       button.hidden = false;
       button.disabled = false;
       button.textContent = `Continue · ${price === 0 ? 'free shipping' : formatEuro(price) + ' shipping'}`;
+    }
+
+    /* Outside the EU (Dec 2026): mesh + garters only; rules and
+       prices are enforced in create-checkout.js. */
+    const INTL_NOTICES = {
+      GB: 'Ships from Amsterdam by tracked post, usually 4–6 working days. Up to 4 pairs per UK order. Royal Mail may ask you to pay UK import VAT plus a handling fee before delivery: around £15 for one pair, about £6 more per extra pair. Please only pay through the official Royal Mail website.',
+      US: 'Ships from Amsterdam by tracked post, usually 1–2 weeks. Shipping €8 for one pair, €10 for two, free over €100. US import duties (€15 per pair) are added at checkout and prepaid by us, so there is nothing to pay on delivery.',
+      CA: 'Ships from Amsterdam by tracked post, usually 1–2 weeks. Shipping €8 for one pair, €11 for two, free over €100. Canada Post collects import duty, sales tax and a handling fee on delivery: around CAD 19–25 for one pair, depending on your province.',
+      HK: 'Ships from Amsterdam by tracked post, usually 1–2 weeks. Shipping €9 for one item, €12 for two, free over €100. No import VAT or duty on clothing, so nothing to pay on delivery.'
+    };
+
+    function updateIntlNotice() {
+      const country = document.getElementById('intlCountry').value;
+      const notice = document.getElementById('intlNotice');
+      notice.textContent = INTL_NOTICES[country] || '';
+      notice.hidden = !country;
+      document.getElementById('intlButton').hidden = !country;
+    }
+
+    function checkoutIntl() {
+      const country = document.getElementById('intlCountry').value;
+      if (country) startCheckout(country);
     }
 
     function checkoutEu() {
