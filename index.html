@@ -252,6 +252,22 @@
       margin-bottom: 24px;
     }
 
+    .hero-content h1 {
+      margin-bottom: 28px;
+    }
+
+    .hero-credit {
+      position: absolute;
+      left: 22px;
+      bottom: 18px;
+      z-index: 3;
+      margin: 0;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+
     .hero-buttons {
       display: flex;
       flex-direction: column;
@@ -276,6 +292,12 @@
 
     /* Desktop: photo on the right half, text on the black left half */
     @media (min-width: 900px) {
+      .hero-credit {
+        left: auto;
+        right: 32px;
+        bottom: 24px;
+      }
+
       .hero-image {
         left: 50%;
         width: 50%;
@@ -543,6 +565,8 @@
 
     <div class="overlay"></div>
 
+    <p class="hero-credit">Worn: Sheer Mesh Legwear, Black</p>
+
 
     <!-- TOP-RIGHT MENU -->
 
@@ -603,10 +627,6 @@
       <h1>
         LEG THEORY
       </h1>
-
-      <p class="hero-line">
-        Sheer Mesh Legwear · In stock
-      </p>
 
       <div class="hero-buttons">
         <a
