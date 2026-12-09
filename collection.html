@@ -967,6 +967,7 @@
       }
     }
 
+      #meshGallery[hidden], #meshCarouselDots[hidden], #meshGalleryCream[hidden] { display: none !important; }
   </style>
 </head>
 
@@ -1085,6 +1086,16 @@
         onclick="selectDrawerMesh('black', this)"
       >
         BLACK
+      </button>
+
+      <button
+        class="drawer-link"
+        type="button"
+        data-product="mesh"
+        data-color="cream"
+        onclick="selectDrawerMesh('cream', this)"
+      >
+        CREAM
       </button>
 
     </div>
@@ -1335,6 +1346,10 @@
             id="meshCarouselDots"
           ></div>
 
+          <div class="gallery-single" id="meshGalleryCream" hidden>
+            <img src="Cream2.jpg" alt="Sheer mesh legwear in cream, on a hanger" loading="lazy" style="width:100%;display:block;">
+          </div>
+
         </section>
 
 
@@ -1348,7 +1363,7 @@
             onclick="openGarterGallery()"
             aria-label="View leg garter photos"
           >
-            <img src="Garters1.jpg" alt="Close-up of the gold buckle on a worn leg garter">
+            <img id="meshGarterImg" src="Garters1.jpg" alt="Close-up of the gold buckle on a worn leg garter">
           </button>
 
           <button
@@ -1853,10 +1868,23 @@
       in the drawer, and the same keys in create-checkout.js.
     */
     const MESH_COLORS = {
+      /* stockKey / gartersStockKey: the inventory rows checkout
+         actually enforces (Dec 2026: the December batch 'po-' rows) */
       black: {
         title: 'Black',
         meshKey: 'mesh-long',
-        gartersKey: 'leg-garters'
+        stockKey: 'po-mesh-long',
+        gartersKey: 'leg-garters',
+        gartersStockKey: 'leg-garters',
+        gartersLabel: 'leg garters'
+      },
+      cream: {
+        title: 'Cream',
+        meshKey: 'mesh-cream',
+        stockKey: 'po-mesh-cream',
+        gartersKey: 'leg-garters-white',
+        gartersStockKey: 'po-leg-garters-white',
+        gartersLabel: 'off-white leg garters'
       }
     };
 
@@ -1867,6 +1895,12 @@
 
     const gartersKey = () =>
       MESH_COLORS[currentMeshColor].gartersKey;
+
+    const meshStockKey = () =>
+      MESH_COLORS[currentMeshColor].stockKey;
+
+    const gartersStockKey = () =>
+      MESH_COLORS[currentMeshColor].gartersStockKey;
 
     let gartersSelected = false;
 
@@ -2885,10 +2919,16 @@
         document.getElementById('garterOption');
 
       const meshSoldOut =
-        inventoryAvailability[meshKey()] === 0;
+        inventoryAvailability[meshStockKey()] === 0;
 
       const gartersSoldOut =
-        inventoryAvailability[gartersKey()] === 0;
+        inventoryAvailability[gartersStockKey()] === 0;
+
+      /* Gallery per colour */
+      document.getElementById('meshGallery').hidden = currentMeshColor !== 'black';
+      document.getElementById('meshCarouselDots').hidden = currentMeshColor !== 'black';
+      document.getElementById('meshGalleryCream').hidden = currentMeshColor !== 'cream';
+      document.getElementById('meshGarterImg').src = currentMeshColor === 'cream' ? 'GartersWhite1.jpg' : 'Garters1.jpg';
 
       meshButton.disabled = meshSoldOut;
       meshButton.classList.toggle('disabled', meshSoldOut);
@@ -2910,14 +2950,14 @@
         .innerHTML =
         meshSoldOut
           ? 'More pieces arrive in 2027. Follow us on Instagram for the update.'
-          : (inventoryAvailability[meshKey()] === 1 ? 'Only 1 left' : '');
+          : (inventoryAvailability[meshStockKey()] === 1 ? 'Only 1 left' : '');
 
       document
         .querySelector('#garterOption .addon-title')
         .textContent =
-        inventoryAvailability[gartersKey()] === 1
-          ? 'Add a pair of leg garters — €2 · Only 1 left'
-          : 'Add a pair of leg garters — €2';
+        inventoryAvailability[gartersStockKey()] === 1
+          ? `Add a pair of ${MESH_COLORS[currentMeshColor].gartersLabel} — €2 · Only 1 left`
+          : `Add a pair of ${MESH_COLORS[currentMeshColor].gartersLabel} — €2`;
 
       if (gartersSoldOut) {
         gartersSelected = false;
