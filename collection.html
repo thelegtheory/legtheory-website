@@ -2890,17 +2890,11 @@
       const gartersSoldOut =
         inventoryAvailability[gartersKey()] === 0;
 
-      /* Dec 2026: the December batch is sold on /preorder (now the
-         in-stock mesh page). While this shop's mesh row is 0, the
-         button sends people there instead of showing "Sold out". */
-      meshButton.disabled = false;
-      meshButton.classList.remove('disabled');
-      meshButton.onclick = meshSoldOut
-        ? () => { window.location.href = '/preorder#' + currentMeshColor; }
-        : () => addMeshToCart();
+      meshButton.disabled = meshSoldOut;
+      meshButton.classList.toggle('disabled', meshSoldOut);
       meshButton.textContent =
         meshSoldOut
-          ? 'Shop black & cream →'
+          ? 'Sold out'
           : (gartersSelected ? 'Add to cart — €37' : 'Add to cart — €35');
 
       document
@@ -2915,7 +2909,7 @@
         .getElementById('meshStockNote')
         .innerHTML =
         meshSoldOut
-          ? 'In stock now in black and cream.'
+          ? 'More pieces arrive in 2027. Follow us on Instagram for the update.'
           : (inventoryAvailability[meshKey()] === 1 ? 'Only 1 left' : '');
 
       document
