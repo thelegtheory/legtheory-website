@@ -28,7 +28,8 @@ export async function onRequest({ request, env }) {
 
   /*
     Shipping (amounts in cents).
-    Orders of FREE_SHIPPING_FROM or more ship free to every country below.
+    Orders of FREE_SHIPPING_FROM or more ship free within the EU only
+    (Dec 2026: no free shipping for UK, US, Canada, Hong Kong).
   */
   const FREE_SHIPPING_FROM = 10000;
 
@@ -757,42 +758,34 @@ export async function onRequest({ request, env }) {
   const ukPairs = countByType('mesh');
 
   const shipping = isCaPreorder
-    ? (qualifiesForFreeShipping
-        ? { amount: 0, name: 'Free shipping to Canada (from Amsterdam)' }
-        : {
-            amount: CA_PREORDER_SHIPPING[Math.min(countByType('mesh'), 3) - 1],
-            name: 'Tracked shipping to Canada (from Amsterdam)'
-          })
+    ? {
+        amount: CA_PREORDER_SHIPPING[Math.min(countByType('mesh'), 3) - 1],
+        name: 'Tracked shipping to Canada (from Amsterdam)'
+      }
     : isCaOneTime
     ? {
         amount: CA_ORDER.shippingByPairs[Math.min(countByType('mesh'), 3) - 1],
         name: CA_ORDER.shippingName
       }
     : isUsPreorder
-    ? (qualifiesForFreeShipping
-        ? { amount: 0, name: 'Free US shipping (from Amsterdam)' }
-        : {
-            amount: US_PREORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
-            name: US_PREORDER.shippingName
-          })
+    ? {
+        amount: US_PREORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
+        name: US_PREORDER.shippingName
+      }
     : isHkPreorder
-    ? (qualifiesForFreeShipping
-        ? { amount: 0, name: 'Free Hong Kong shipping (from Amsterdam)' }
-        : {
-            amount: HK_PREORDER_SHIPPING.byItems[countByType('mesh') >= 2 ? 1 : 0],
-            name: HK_PREORDER_SHIPPING.name
-          })
+    ? {
+        amount: HK_PREORDER_SHIPPING.byItems[countByType('mesh') >= 2 ? 1 : 0],
+        name: HK_PREORDER_SHIPPING.name
+      }
     : isUsOneTime
     ? { amount: US_ORDER.shippingByPairs[countByType('mesh')], name: US_ORDER.shippingName }
     : isUkOneTime
     ? { amount: UK_ORDER.amount, name: UK_ORDER.name }
     : isUkPreorder
-      ? (qualifiesForFreeShipping
-          ? { amount: 0, name: 'Free UK shipping (from Amsterdam)' }
-          : {
-              amount: UK_PREORDER_SHIPPING.byPairs[Math.max(1, ukPairs)],
-              name: UK_PREORDER_SHIPPING.name
-            })
+      ? {
+          amount: UK_PREORDER_SHIPPING.byPairs[Math.max(1, ukPairs)],
+          name: UK_PREORDER_SHIPPING.name
+        }
     : isCzPreorder
       ? (qualifiesForFreeShipping
           ? { amount: 0, name: 'Free shipping' }
