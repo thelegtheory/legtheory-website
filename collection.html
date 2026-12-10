@@ -968,6 +968,15 @@
     }
 
       #meshGallery[hidden], #meshCarouselDots[hidden], #meshGalleryCream[hidden] { display: none !important; }
+
+    .restock-box { margin-top: 2px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.75); }
+    .restock-box p { margin: 0 0 8px; }
+    .restock-box a { color: #fff; }
+    .restock-form { display: flex; gap: 6px; margin: 4px 0 4px; max-width: 360px; }
+    .restock-form input[type=email] { flex: 1; min-width: 0; padding: 8px 10px; font-size: 12px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 0; font-family: inherit; }
+    .restock-form button { padding: 8px 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; background: #fff; color: #000; border: 0; cursor: pointer; font-family: inherit; }
+    .restock-form .hp { position: absolute; left: -9999px; }
+    .restock-small { font-size: 10px; color: rgba(255,255,255,0.5); }
   </style>
 </head>
 
@@ -2952,6 +2961,50 @@
     }
 
 
+    /* Black sold out: restock note + Instagram / email notify */
+    function restockNoteHtml(productKey) {
+      return `<div class="restock-box">
+        <p>A small restock arrives in early January, with more in February.</p>
+        <p>Send us a message on <a href="https://ig.me/m/thelegtheory" target="_blank" rel="noopener">Instagram</a> if you wish to be notified when it’s back. We’ll DM you as soon as it’s on the website.</p>
+        <p style="margin-bottom:4px;">Alternatively, if you prefer email, leave your email here:</p>
+        <form class="restock-form" onsubmit="return submitRestock(event, '${productKey}')">
+          <input type="email" name="email" placeholder="Your email" required autocomplete="email">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit">Notify me</button>
+        </form>
+        <div class="restock-small" id="restockMsg">Only used for this January restock update.</div>
+      </div>`;
+    }
+
+    function submitRestock(event, productKey) {
+      event.preventDefault();
+      const form = event.target;
+      const msg = document.getElementById('restockMsg');
+      const button = form.querySelector('button');
+      button.disabled = true;
+      fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email.value, website: form.website.value, product: productKey })
+      })
+        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+          if (ok) {
+            form.remove();
+            msg.textContent = 'Thank you, we’ll email you when it’s back.';
+          } else {
+            button.disabled = false;
+            msg.textContent = data.error || 'Something went wrong, please try again.';
+          }
+        })
+        .catch(() => {
+          button.disabled = false;
+          msg.textContent = 'Something went wrong, please try again.';
+        });
+      return false;
+    }
+
+
     function applyMeshAvailability() {
 
       const meshButton =
@@ -2991,7 +3044,9 @@
         .getElementById('meshStockNote')
         .innerHTML =
         meshSoldOut
-          ? 'More pieces arrive in 2027. Follow us on Instagram for the update.'
+          ? (currentMeshColor === 'black'
+              ? restockNoteHtml(meshStockKey())
+              : 'More pieces arrive in 2027. Follow us on Instagram for the update.')
           : (inventoryAvailability[meshStockKey()] === 1 ? 'Only 1 left' : '');
 
       document

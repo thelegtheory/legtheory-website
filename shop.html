@@ -368,7 +368,10 @@
             const sizes = line.querySelectorAll('.size');
             if (sizes.length >= 1 &&
                 [...sizes].every(size => !availability[size.dataset.key])) {
-              line.textContent = 'Sold out';
+              line.textContent =
+                [...sizes].some(size => size.dataset.key === 'po-mesh-long')
+                  ? 'Sold out · Restocking in January'
+                  : 'Sold out';
 
               /* Move the card to the end of the grid */
               const card = line.closest('.product-card');
