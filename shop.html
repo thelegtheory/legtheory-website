@@ -373,12 +373,20 @@
                   ? 'Sold out · Restocking in January'
                   : 'Sold out';
 
-              /* Move the card to the end of the grid */
+              /* Mark sold out; moved to the end of the grid below */
               const card = line.closest('.product-card');
               card.classList.add('sold-out');
-              card.parentElement.appendChild(card);
+              card.dataset.restocking =
+                [...sizes].some(size => size.dataset.key === 'po-mesh-long') ? '1' : '';
             }
           });
+
+        /* Sold-out cards go to the end: restocking ones (black mesh) first,
+           then the ones that won't come back (e.g. red sleeves) */
+        const soldOutCards = [...document.querySelectorAll('.product-card.sold-out')];
+        soldOutCards
+          .sort((a, b) => (b.dataset.restocking ? 1 : 0) - (a.dataset.restocking ? 1 : 0))
+          .forEach(card => card.parentElement.appendChild(card));
       })
       .catch(() => {
         /* inventory unavailable: show sizes without greying */
