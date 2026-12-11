@@ -42,9 +42,37 @@ export async function onRequestPost({ request, env }) {
      )`
   ).run();
 
-  await env.DB.prepare(
+  const result = await env.DB.prepare(
     'INSERT OR IGNORE INTO restock_requests (email, product) VALUES (?, ?)'
   ).bind(email, product).run();
+
+  /* Email Macy on each NEW sign-up (not on repeats), with the running total */
+  if (result?.meta?.changes > 0 && env.RESEND_API_KEY && env.ORDER_NOTIFICATION_EMAIL) {
+    try {
+      const row = await env.DB.prepare(
+        'SELECT COUNT(*) AS n FROM restock_requests WHERE product = ?'
+      ).bind(product).first();
+      const total = row?.n ?? '?';
+      const label = product === 'po-mesh-long' ? 'Black mesh legwear' : 'Cream mesh legwear';
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: 'Leg Theory <hello@legtheory.com>',
+          to: [env.ORDER_NOTIFICATION_EMAIL],
+          subject: `Restock sign-up · ${label} (${total} total)`,
+          html: `<p>New restock sign-up for <b>${label}</b>.</p>
+                 <p>Email: ${email.replace(/</g, '&lt;')}</p>
+                 <p>Total sign-ups for this product so far: <b>${total}</b></p>`
+        })
+      });
+    } catch (error) {
+      console.error('Restock alert email failed:', error);
+    }
+  }
 
   return json({ ok: true });
 }
