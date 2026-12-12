@@ -967,7 +967,7 @@
       }
     }
 
-      #meshGallery[hidden], #meshCarouselDots[hidden], #meshGalleryCream[hidden] { display: none !important; }
+      #meshGallery[hidden], #meshCarouselDots[hidden], #meshGalleryCream[hidden], #meshCarouselDotsCream[hidden] { display: none !important; }
 
     .restock-box { margin-top: 2px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.75); }
     .restock-box p { margin: 0 0 8px; }
@@ -1355,9 +1355,16 @@
             id="meshCarouselDots"
           ></div>
 
-          <div class="gallery-single" id="meshGalleryCream" hidden>
-            <img src="Cream3.jpg" alt="Sheer mesh legwear in cream, on a hanger" loading="lazy" style="width:100%;display:block;">
+          <div class="carousel-viewport" id="meshGalleryCream" hidden>
+            <div class="gallery-item">
+              <img src="Cream4.jpg" alt="Sheer mesh legwear in cream, worn, mirror view" loading="lazy">
+            </div>
+            <div class="gallery-item">
+              <img src="Cream3.jpg" alt="Sheer mesh legwear in cream, on a hanger" loading="lazy">
+            </div>
           </div>
+
+          <div class="carousel-dots" id="meshCarouselDotsCream" hidden></div>
 
         </section>
 
@@ -3023,6 +3030,11 @@
       document.getElementById('meshGallery').hidden = currentMeshColor !== 'black';
       document.getElementById('meshCarouselDots').hidden = currentMeshColor !== 'black';
       document.getElementById('meshGalleryCream').hidden = currentMeshColor !== 'cream';
+      document.getElementById('meshCarouselDotsCream').hidden = currentMeshColor !== 'cream';
+      if (currentMeshColor === 'cream' && !window.creamCarouselReady) {
+        initCarousel('meshGalleryCream', 'meshCarouselDotsCream');
+        window.creamCarouselReady = true;
+      }
       document.getElementById('meshGarterImg').src = currentMeshColor === 'cream' ? 'GartersWhite1.jpg' : 'Garters1.jpg';
 
       meshButton.disabled = meshSoldOut;
