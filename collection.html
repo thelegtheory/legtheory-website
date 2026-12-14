@@ -1915,6 +1915,7 @@
         stockKey: 'po-mesh-long',
         gartersKey: 'leg-garters',
         gartersStockKey: 'leg-garters',
+        gartersTitle: 'Black',
         gartersLabel: 'leg garters'
       },
       cream: {
@@ -1923,6 +1924,7 @@
         stockKey: 'po-mesh-cream',
         gartersKey: 'leg-garters-white',
         gartersStockKey: 'po-leg-garters-white',
+        gartersTitle: 'Off-white',
         gartersLabel: 'off-white leg garters'
       }
     };
@@ -1960,8 +1962,8 @@
         if (productKey === color.gartersKey) {
           return {
             type: 'garters',
-            color: color.title,
-            name: `Leg Garters · ${color.title}`,
+            color: color.gartersTitle,
+            name: `Leg Garters · ${color.gartersTitle}`,
             price: 2
           };
         }
