@@ -1367,7 +1367,7 @@
 
           <div class="carousel-viewport" id="meshGalleryCream" hidden>
             <div class="gallery-item">
-              <img src="Cream4.jpg" alt="Sheer mesh legwear in cream, worn, mirror view" loading="lazy">
+              <img src="Cream4.jpg" alt="Sheer mesh legwear in cream, worn, mirror view">
             </div>
             <div class="gallery-item">
               <img src="Cream3.jpg" alt="Sheer mesh legwear in cream, on a hanger" loading="lazy">
@@ -3042,6 +3042,9 @@
         initCarousel('meshGalleryCream', 'meshCarouselDotsCream');
         window.creamCarouselReady = true;
       }
+      if (currentMeshColor === 'cream') {
+        startCarouselAtFirst('meshGalleryCream');
+      }
       document.getElementById('meshGarterImg').src = currentMeshColor === 'cream' ? 'GartersWhite1.jpg' : 'Garters1.jpg';
 
       meshButton.disabled = meshSoldOut;
@@ -3246,6 +3249,33 @@
 
     }
 
+
+    /* Always open a gallery on its first photo. Some browsers (Safari)
+       jump to the 2nd slide when a hidden gallery appears or a lazy
+       image loads, so reset after layout and after each image loads,
+       until the visitor swipes themselves. */
+    function startCarouselAtFirst(galleryId) {
+      const gallery = document.getElementById(galleryId);
+      if (!gallery) return;
+      let touched = false;
+      const mark = () => { touched = true; };
+      gallery.addEventListener('pointerdown', mark, { once: true });
+      gallery.addEventListener('touchstart', mark, { once: true, passive: true });
+      const reset = () => {
+        if (touched) return;
+        const prev = gallery.style.scrollBehavior;
+        gallery.style.scrollBehavior = 'auto';
+        gallery.scrollLeft = 0;
+        gallery.style.scrollBehavior = prev;
+        if (gallery.onscroll) gallery.onscroll();
+      };
+      reset();
+      requestAnimationFrame(() => requestAnimationFrame(reset));
+      setTimeout(reset, 300);
+      gallery.querySelectorAll('img').forEach(img => {
+        if (!img.complete) img.addEventListener('load', reset, { once: true });
+      });
+    }
 
     function initCarousel(
       galleryId = 'gallery',
