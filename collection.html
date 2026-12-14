@@ -862,6 +862,16 @@
       color: #fff;
     }
 
+    .cart-other-countries {
+      margin-top: 32px;
+    }
+
+    .cart-other-countries .pickup-link {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     .cart-button-note {
       margin-top: -2px;
       margin-bottom: 18px;
@@ -1630,6 +1640,10 @@
         id="cartShippingNote"
       ></div>
 
+      <div class="cart-note cart-button-note">
+        Direct checkout to the EU, UK, US, Canada and Hong Kong.
+      </div>
+
       <button
         class="copy-button primary"
         onclick="checkoutCart()"
@@ -1637,19 +1651,10 @@
         Checkout
       </button>
 
-      <div class="cart-note cart-button-note">
-        Direct checkout to the EU, UK, US, Canada and Hong Kong.
-      </div>
-
-      <button
-        class="copy-button"
-        onclick="orderCartViaInstagram()"
-      >
-        Order via Instagram
-      </button>
-
-      <div class="cart-note cart-button-note">
-        Other countries? DM us on Instagram.
+      <div class="cart-note cart-other-countries">
+        Other countries? Message us on
+        <a href="#" class="pickup-link" onclick="event.preventDefault(); orderCartViaInstagram()">Instagram</a>
+        and we'll look into it for you. We add new countries as you ask, so yours could be next.
       </div>
 
     </div>
