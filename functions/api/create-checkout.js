@@ -160,12 +160,21 @@ export async function onRequest({ request, env }) {
     No import duty or VAT on clothing in Hong Kong.
     1 item €9, 2+ items €12 (PostNL €8.15 / €10.95); free from €100.
   */
-  const isHkPreorder = country === 'HK';
-
-  const HK_PREORDER_SHIPPING = {
-    byItems: [900, 1200],
-    name: 'Hong Kong tracked shipping (from Amsterdam)'
+  /*
+    AUSTRALIA + SINGAPORE (Dec 2026): same rules as Hong Kong.
+    PostNL AU €9.25 / €12.70, SG €9.00 / €12.25 -> €9.50 / €13.
+    Under AU (A$1,000, not GST-registered) and SG (S$400 CIF) limits,
+    so nothing to pay on delivery.
+  */
+  const ASIA_PACIFIC_SHIPPING = {
+    HK: { byItems: [900, 1200], name: 'Hong Kong tracked shipping (from Amsterdam)' },
+    AU: { byItems: [950, 1300], name: 'Australia tracked shipping (from Amsterdam)' },
+    SG: { byItems: [950, 1300], name: 'Singapore tracked shipping (from Amsterdam)' }
   };
+
+  const isHkPreorder = Object.prototype.hasOwnProperty.call(ASIA_PACIFIC_SHIPPING, country);
+
+  const HK_PREORDER_SHIPPING = ASIA_PACIFIC_SHIPPING[country] || ASIA_PACIFIC_SHIPPING.HK;
 
   /*
     PRE-ORDER (Nov 2026)
@@ -492,7 +501,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Hong Kong orders are open for the mesh legwear only. Questions? DM us on Instagram.'
+        error: 'Orders to this country are open for the mesh legwear only. Questions? DM us on Instagram.'
       }, 400);
     }
   }
