@@ -21,7 +21,7 @@ export async function onRequest({ request, env }) {
     return json({ error: 'Invalid request' }, 400);
   }
 
-  const { country, product, items, usPersonal, caPersonal } = body || {};
+  const { country, product, items, usPersonal, caPersonal, usSleeves } = body || {};
 
   /* Amsterdam pickup chosen on the pre-order page (NL only) */
   const isPickup = body?.pickup === true && country === 'NL';
@@ -232,6 +232,29 @@ export async function onRequest({ request, env }) {
     US_ORDER.enabled && country === US_ORDER.country && usPersonal === true;
 
   /*
+    US LEG SLEEVES (personal link, Dec 2026)
+    Only reachable from the hidden page us-sleeves-order-q4m8.html.
+    - exactly 1 pair of black leg sleeves, M or L (stock checked as usual)
+    - €89 all-in: €65 + €12 shipping + €12 US import duties.
+      Real cost is ~€16.65 shipping + ~€20 duty; we cover the rest
+      because the sleeves won't be restocked.
+    To remove: set enabled to false (or delete this block, the
+    isUsSleeves checks below and the hidden page).
+  */
+  const US_SLEEVES = {
+    enabled: true,
+    allowed: ['black-m', 'black-l'],
+    shipping: 1200,
+    shippingName: 'Tracked shipping to the US (from Amsterdam)',
+    duties: 1200,
+    dutiesName: 'US import duties (prepaid, partly covered by us)',
+    page: '/us-sleeves-order-q4m8.html'
+  };
+
+  const isUsSleeves =
+    US_SLEEVES.enabled && country === 'US' && usSleeves === true && !isUsOneTime;
+
+  /*
     US PRE-ORDER (Dec 2026)
     Regular checkout from /preorder: pre-order items (+ paid garters) only.
     Shipping €8 for 1 pair, €10 for 2+, free from €100 (items only).
@@ -239,7 +262,7 @@ export async function onRequest({ request, env }) {
     To remove: delete this block and the isUsPreorder checks below,
     and the United States button on preorder.html.
   */
-  const isUsPreorder = country === 'US' && !isUsOneTime;
+  const isUsPreorder = country === 'US' && !isUsOneTime && !isUsSleeves;
 
   const US_PREORDER = {
     shippingByPairs: [800, 1000],
@@ -323,6 +346,7 @@ export async function onRequest({ request, env }) {
       !isUkPreorder &&
       !isCzPreorder &&
       !isUsOneTime &&
+      !isUsSleeves &&
       !isUsPreorder &&
       !isHkPreorder &&
       !isCaOneTime &&
@@ -455,6 +479,20 @@ export async function onRequest({ request, env }) {
     if (!matchesAllowedCart) {
       return json({
         error: 'This US order link is set up for a specific order. Questions? DM us on Instagram.'
+      }, 400);
+    }
+  }
+
+  if (isUsSleeves) {
+    const keys = [...quantities.keys()];
+
+    if (
+      keys.length !== 1 ||
+      !US_SLEEVES.allowed.includes(keys[0]) ||
+      quantities.get(keys[0]) !== 1
+    ) {
+      return json({
+        error: 'This US order link is for one pair of black leg sleeves. Questions? DM us on Instagram.'
       }, 400);
     }
   }
@@ -728,6 +766,15 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  if (isUsSleeves) {
+    lineItems.push({
+      name: US_SLEEVES.dutiesName,
+      amount: US_SLEEVES.duties,
+      productKey: 'us-import-duties',
+      quantity: 1
+    });
+  }
+
   if (isUsPreorder) {
     lineItems.push({
       name: US_PREORDER.dutiesName,
@@ -788,6 +835,8 @@ export async function onRequest({ request, env }) {
       }
     : isUsOneTime
     ? { amount: US_ORDER.shippingByPairs[countByType('mesh')], name: US_ORDER.shippingName }
+    : isUsSleeves
+    ? { amount: US_SLEEVES.shipping, name: US_SLEEVES.shippingName }
     : isUkOneTime
     ? { amount: UK_ORDER.amount, name: UK_ORDER.name }
     : isUkPreorder
@@ -820,6 +869,10 @@ export async function onRequest({ request, env }) {
     params.append('metadata[us_duties]', String(US_ORDER.dutiesPerPair * countByType('mesh')));
   }
 
+  if (isUsSleeves) {
+    params.append('metadata[us_duties]', String(US_SLEEVES.duties));
+  }
+
   if (isUsPreorder) {
     params.append('metadata[us_duties]', String(US_PREORDER.dutiesPerPair * countByType('mesh')));
   }
@@ -837,6 +890,8 @@ export async function onRequest({ request, env }) {
     'cancel_url',
     isCaOneTime
       ? `${origin}${CA_ORDER.page}?checkout=cancelled`
+      : isUsSleeves
+      ? `${origin}${US_SLEEVES.page}?checkout=cancelled`
       : isUsOneTime
       ? `${origin}${quantities.has('mesh-cream') ? '/us-personal-order-b3c8.html' : US_ORDER.page}?checkout=cancelled`
       : isUkOneTime
@@ -906,7 +961,7 @@ export async function onRequest({ request, env }) {
     UK orders: phone number required, so Royal Mail can text the
     customer about import VAT (email is always collected by Stripe).
   */
-  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsPreorder || isHkPreorder || isCaOneTime || isCaPreorder) {
+  if (isUkOneTime || isUkPreorder || isUsOneTime || isUsSleeves || isUsPreorder || isHkPreorder || isCaOneTime || isCaPreorder) {
     params.append('phone_number_collection[enabled]', 'true');
   }
 
