@@ -167,7 +167,7 @@ export async function onRequest({ request, env }) {
     so nothing to pay on delivery.
   */
   const ASIA_PACIFIC_SHIPPING = {
-    HK: { byItems: [900, 1200], name: 'Hong Kong tracked shipping (from Amsterdam)' },
+    HK: { byItems: [900, 1100, 1200], name: 'Hong Kong tracked shipping (from Amsterdam)' },
     AU: { byItems: [950, 1300], name: 'Australia tracked shipping (from Amsterdam)' },
     SG: { byItems: [950, 1300], name: 'Singapore tracked shipping (from Amsterdam)' }
   };
@@ -830,7 +830,7 @@ export async function onRequest({ request, env }) {
       }
     : isHkPreorder
     ? {
-        amount: HK_PREORDER_SHIPPING.byItems[countByType('mesh') >= 2 ? 1 : 0],
+        amount: HK_PREORDER_SHIPPING.byItems[Math.min(Math.max(countByType('mesh'), 1), HK_PREORDER_SHIPPING.byItems.length) - 1],
         name: HK_PREORDER_SHIPPING.name
       }
     : isUsOneTime
