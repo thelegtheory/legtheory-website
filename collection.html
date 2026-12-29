@@ -2984,11 +2984,11 @@
     /* Black or cream sold out: restock note + Instagram / email notify */
     function restockNoteHtml(productKey) {
       const timing = productKey === 'po-mesh-cream'
-        ? 'A small restock arrives around mid-January.'
+        ? 'A small restock arrives by early February.'
         : 'A small restock arrives in early January, with more in February.';
       return `<div class="restock-box">
         <p>${timing}</p>
-        <p style="margin-bottom:4px;">Leave your email below and we’ll let you know as soon as it’s back on the website.</p>
+        <p style="margin-bottom:4px;">If you’d like to be notified, please leave your email below and we’ll let you know as soon as it’s back on the website.</p>
         <form class="restock-form" onsubmit="return submitRestock(event, '${productKey}')">
           <input type="email" name="email" placeholder="Your email" required autocomplete="email">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
