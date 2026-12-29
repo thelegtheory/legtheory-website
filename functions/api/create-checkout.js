@@ -258,7 +258,7 @@ export async function onRequest({ request, env }) {
     US PRE-ORDER (Dec 2026)
     Regular checkout from /preorder: pre-order items (+ paid garters) only.
     Shipping €8 for 1 pair, €10 for 2+, free from €100 (items only).
-    US import duties prepaid by us: €15 per pair, as their own line.
+    US import duties prepaid by us: €13 per pair, as their own line.
     To remove: delete this block and the isUsPreorder checks below,
     and the United States button on preorder.html.
   */
@@ -267,7 +267,7 @@ export async function onRequest({ request, env }) {
   const US_PREORDER = {
     shippingByPairs: [800, 1000],
     shippingName: 'Tracked shipping to the US (from Amsterdam)',
-    dutiesPerPair: 1500,
+    dutiesPerPair: 1300,
     dutiesName: 'US import duties (prepaid, nothing to pay on delivery)'
   };
 
