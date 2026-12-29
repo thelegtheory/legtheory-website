@@ -2981,10 +2981,13 @@
     }
 
 
-    /* Black sold out: restock note + Instagram / email notify */
+    /* Black or cream sold out: restock note + Instagram / email notify */
     function restockNoteHtml(productKey) {
+      const timing = productKey === 'po-mesh-cream'
+        ? 'A small restock arrives around mid-January.'
+        : 'A small restock arrives in early January, with more in February.';
       return `<div class="restock-box">
-        <p>A small restock arrives in early January, with more in February.</p>
+        <p>${timing}</p>
         <p>Send us a message on <a href="https://ig.me/m/thelegtheory" target="_blank" rel="noopener">Instagram</a> if you wish to be notified when it’s back. We’ll DM you as soon as it’s on the website.</p>
         <p style="margin-bottom:4px;">Alternatively, if you prefer email, leave your email here:</p>
         <form class="restock-form" onsubmit="return submitRestock(event, '${productKey}')">
@@ -3072,9 +3075,7 @@
         .getElementById('meshStockNote')
         .innerHTML =
         meshSoldOut
-          ? (currentMeshColor === 'black'
-              ? restockNoteHtml(meshStockKey())
-              : 'More pieces arrive in 2027. Follow us on Instagram for the update.')
+          ? restockNoteHtml(meshStockKey())
           : (inventoryAvailability[meshStockKey()] === 1 ? 'Only 1 left' : '');
 
       document
