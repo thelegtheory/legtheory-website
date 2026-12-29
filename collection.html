@@ -2988,14 +2988,13 @@
         : 'A small restock arrives in early January, with more in February.';
       return `<div class="restock-box">
         <p>${timing}</p>
-        <p>Send us a message on <a href="https://ig.me/m/thelegtheory" target="_blank" rel="noopener">Instagram</a> if you wish to be notified when it’s back. We’ll DM you as soon as it’s on the website.</p>
-        <p style="margin-bottom:4px;">Alternatively, if you prefer email, leave your email here:</p>
+        <p style="margin-bottom:4px;">Leave your email below and we’ll let you know as soon as it’s back on the website.</p>
         <form class="restock-form" onsubmit="return submitRestock(event, '${productKey}')">
           <input type="email" name="email" placeholder="Your email" required autocomplete="email">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Notify me</button>
         </form>
-        <div class="restock-small" id="restockMsg">Only used for this January restock update.</div>
+        <div class="restock-small" id="restockMsg">Only used for this restock update.</div>
       </div>`;
     }
 
