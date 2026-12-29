@@ -369,7 +369,7 @@
             if (sizes.length >= 1 &&
                 [...sizes].every(size => !availability[size.dataset.key])) {
               line.textContent =
-                [...sizes].some(size => size.dataset.key === 'po-mesh-long')
+                [...sizes].some(size => ['po-mesh-long', 'po-mesh-cream'].includes(size.dataset.key))
                   ? 'Sold out · Restocking in January'
                   : 'Sold out';
 
@@ -377,12 +377,12 @@
               const card = line.closest('.product-card');
               card.classList.add('sold-out');
               card.dataset.restocking =
-                [...sizes].some(size => size.dataset.key === 'po-mesh-long') ? '1' : '';
+                [...sizes].some(size => ['po-mesh-long', 'po-mesh-cream'].includes(size.dataset.key)) ? '1' : '';
             }
           });
 
         /* Sold-out cards that won't come back (e.g. red sleeves) go to the end. */
-        /* Restocking ones (black mesh) stay next to cream in the mesh row */
+        /* Restocking ones (black and cream mesh) stay in the mesh row */
         document.querySelectorAll('.product-card.sold-out')
           .forEach(card => {
             if (!card.dataset.restocking) card.parentElement.appendChild(card);
