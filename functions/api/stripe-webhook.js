@@ -437,9 +437,9 @@ export async function onRequestPost({
 
       const giftNote = item.gift ? ' (gift)' : '';
       const MESH_DELIVERY_NOTES = {
-        1: 'ships by 10 January',
-        2: 'ships by 17 January',
-        3: 'ships by 8 February'
+        1: 'ships from 4 January',
+        2: 'ships from 17 January',
+        3: 'ships from 8 February'
       };
       const preorderNote = MESH_DELIVERY_NOTES[Number(item.delivery)]
         ? ` (Delivery ${Number(item.delivery)}, ${MESH_DELIVERY_NOTES[Number(item.delivery)]})`
