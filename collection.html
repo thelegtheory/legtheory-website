@@ -3192,7 +3192,7 @@
         .getElementById('meshStockNote')
         .innerHTML =
         meshSoldOut
-          ? restockNoteHtml(MESH_COLORS[currentMeshColor].stockKey)
+          ? '<div class="restock-box"><p>All deliveries are currently sold out.</p></div>'
           : '';
 
       document
