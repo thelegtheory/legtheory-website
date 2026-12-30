@@ -437,7 +437,7 @@ export async function onRequestPost({
 
       const giftNote = item.gift ? ' (gift)' : '';
       const MESH_DELIVERY_NOTES = {
-        1: 'ships from 4 January',
+        1: (Date.now() >= Date.UTC(2027, 0, 3, 23, 0)) ? 'in stock, ships within 1 working day' : 'ships from 4 January',
         2: 'ships from 17 January',
         3: 'ships from 8 February'
       };
@@ -555,6 +555,10 @@ export async function onRequestPost({
          and send you the tracking link as soon as it's on its way.`;
     }
     const n = deliveries[0] || 1;
+    if (n === 1 && Date.now() >= Date.UTC(2027, 0, 3, 23, 0)) {
+      return `Your order is part of Delivery 1, which is in stock, so we'll ship
+       it within 1 working day and send you the tracking link as soon as it's on its way.`;
+    }
     return `Your order is part of Delivery ${n} and ships from ${DATES[n]}.
        We'll send you the tracking link as soon as it's on its way.`;
   }

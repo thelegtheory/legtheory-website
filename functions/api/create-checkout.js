@@ -394,7 +394,7 @@ export async function onRequest({ request, env }) {
   */
   const MESH_DELIVERY_KEYS = ['mesh-long', 'mesh-cream'];
   const MESH_DELIVERY_NOTES = {
-    1: 'ships from 4 January',
+    1: (Date.now() >= Date.UTC(2027, 0, 3, 23, 0)) ? 'in stock, ships within 1 working day' : 'ships from 4 January',
     2: 'ships from 17 January',
     3: 'ships from 8 February'
   };

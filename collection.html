@@ -1989,7 +1989,8 @@
       stripe-webhook.js and check-stock.js.
     */
     const MESH_DELIVERIES = {
-      1: 'Ships from 4 January',
+      /* From 4 Jan 2027 (Amsterdam) Delivery 1 is in stock */
+      1: (Date.now() >= Date.UTC(2027, 0, 3, 23, 0)) ? 'In stock · ships within 1 working day' : 'Ships from 4 January',
       2: 'Ships from 17 January',
       3: 'Ships from 8 February'
     };
