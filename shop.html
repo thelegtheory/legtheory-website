@@ -369,9 +369,11 @@
             if (sizes.length >= 1 &&
                 [...sizes].every(size => !availability[size.dataset.key])) {
               line.textContent =
-                [...sizes].some(size => ['po-mesh-long', 'po-mesh-cream'].includes(size.dataset.key))
+                [...sizes].some(size => size.dataset.key === 'po-mesh-long')
                   ? 'Sold out · Restocking in January'
-                  : 'Sold out';
+                  : [...sizes].some(size => size.dataset.key === 'po-mesh-cream')
+                    ? 'Sold out · Restocking by early February'
+                    : 'Sold out';
 
               /* Mark sold out; moved to the end of the grid below */
               const card = line.closest('.product-card');
