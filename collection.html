@@ -683,7 +683,7 @@
 
     #shipButton:disabled { opacity: 0.45; cursor: default; }
     #shipButton[hidden] { display: none; }
-    .country-select[hidden] { display: none; }
+    .country-select[hidden], #regionNote[hidden] { display: none; }
     .ship-bullets { margin: 0; padding-left: 18px; }
     .ship-bullets li { margin-bottom: 6px; }
     .ship-regions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -2937,8 +2937,7 @@
       document.getElementById('regionIntl').classList.toggle('selected', region === 'intl');
       document.getElementById('shipCountryEU').hidden = region !== 'eu';
       document.getElementById('shipCountryIntl').hidden = region !== 'intl';
-      document.getElementById('regionNote').textContent =
-        region === 'eu' ? 'All 27 EU countries · 2–5 working days' : 'Mesh legwear and garters only';
+      document.getElementById('regionNote').hidden = region !== 'eu';
       updateShipChoice();
     }
 
