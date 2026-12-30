@@ -1738,15 +1738,10 @@
       <div class="ship-section" style="border-top:none; padding-top:0;">
 
       <div class="ship-regions">
-        <div>
-          <button type="button" class="delivery-option selected" id="regionEU" onclick="setShipRegion('eu')">EU</button>
-          <div class="delivery-note">All 27 countries · 2–5 working days</div>
-        </div>
-        <div>
-          <button type="button" class="delivery-option" id="regionIntl" onclick="setShipRegion('intl')">Outside the EU</button>
-          <div class="delivery-note">Mesh legwear and garters</div>
-        </div>
+        <button type="button" class="delivery-option selected" id="regionEU" onclick="setShipRegion('eu')">EU</button>
+        <button type="button" class="delivery-option" id="regionIntl" onclick="setShipRegion('intl')">Outside the EU</button>
       </div>
+      <div class="ship-small" id="regionNote" style="margin:-4px 0 12px;">All 27 EU countries · 2–5 working days</div>
 
       <select id="shipCountryEU" class="country-select" onchange="updateShipChoice()">
         <option value="" selected disabled>Choose your country</option>
@@ -2942,6 +2937,8 @@
       document.getElementById('regionIntl').classList.toggle('selected', region === 'intl');
       document.getElementById('shipCountryEU').hidden = region !== 'eu';
       document.getElementById('shipCountryIntl').hidden = region !== 'intl';
+      document.getElementById('regionNote').textContent =
+        region === 'eu' ? 'All 27 EU countries · 2–5 working days' : 'Mesh legwear and garters only';
       updateShipChoice();
     }
 
@@ -2954,7 +2951,7 @@
       const notice = document.getElementById('intlNotice');
       const button = document.getElementById('shipButton');
       if (!country) {
-        document.getElementById('pickupRow').hidden = false;
+        document.getElementById('pickupRow').hidden = shipRegion !== 'eu';
         notice.hidden = true;
         button.hidden = true;
         return;
