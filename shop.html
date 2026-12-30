@@ -329,6 +329,14 @@
     fetch('/api/inventory', { cache: 'no-store' })
       .then(response => response.ok ? response.json() : Promise.reject())
       .then(availability => {
+        /* Mesh deliveries (Jan 2027): a colour is available if any
+           delivery row has stock ('po-', 'po2-', 'po3-') */
+        ['mesh-long', 'mesh-cream'].forEach(key => {
+          const total = ['po-', 'po2-', 'po3-']
+            .reduce((sum, prefix) => sum + (availability[prefix + key] || 0), 0);
+          availability['po-' + key] = Math.min(total, 2);
+        });
+
         document
           .querySelectorAll('.card-sizes .size')
           .forEach(size => {

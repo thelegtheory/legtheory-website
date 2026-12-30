@@ -51,6 +51,22 @@ export async function onRequestPost({ request, env }) {
   const PREORDER_KEYS = ['mesh-long', 'mesh-short', 'mesh-cream', 'leg-garters-white'];
   const SHORT_CLOSES_AT = Date.parse('2026-11-15T23:59:59+01:00');
 
+  /*
+    MESH DELIVERIES (Jan 2027): each delivery has its own stock row
+    ('po-' = delivery 1, 'po2-', 'po3-'). Keep in sync with
+    create-checkout.js, stripe-webhook.js and collection.html.
+  */
+  const MESH_DELIVERY_KEYS = ['mesh-long', 'mesh-cream'];
+  if (MESH_DELIVERY_KEYS.includes(product)) {
+    const delivery = [1, 2, 3].includes(Number(body?.delivery)) ? Number(body.delivery) : 1;
+    const rowKey = delivery > 1 ? `po${delivery}-${product}` : `po-${product}`;
+    const row = await env.DB
+      .prepare('SELECT stock FROM inventory WHERE product_key = ?')
+      .bind(rowKey)
+      .first();
+    return json({ available: !!row && Number(row.stock) >= quantity });
+  }
+
   if (PREORDER_KEYS.includes(product)) {
     return json({
       available:

@@ -352,7 +352,13 @@ export async function onRequestPost({
               updated_at = CURRENT_TIMESTAMP
             WHERE product_key = ?
           `)
-          .bind(Number(item.quantity), `po-${item.product}`)
+          .bind(
+            Number(item.quantity),
+            /* Mesh deliveries (Jan 2027): 'po-' = delivery 1, 'po2-', 'po3-' */
+            Number(item.delivery) > 1
+              ? `po${Number(item.delivery)}-${item.product}`
+              : `po-${item.product}`
+          )
           .run();
       }
       continue;
@@ -430,8 +436,14 @@ export async function onRequestPost({
         Number(item.quantity);
 
       const giftNote = item.gift ? ' (gift)' : '';
-      const preorderNote =
-''; /* Dec 2026: batch in stock, no pre-order label */
+      const MESH_DELIVERY_NOTES = {
+        1: 'ships by 10 January',
+        2: 'ships by 17 January',
+        3: 'ships by 8 February'
+      };
+      const preorderNote = MESH_DELIVERY_NOTES[Number(item.delivery)]
+        ? ` (Delivery ${Number(item.delivery)}, ${MESH_DELIVERY_NOTES[Number(item.delivery)]})`
+        : '';
 
       return `
         <li style="margin-bottom:8px;">

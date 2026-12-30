@@ -479,6 +479,44 @@
       border-color: rgba(255,255,255,0.30);
     }
 
+    /* Mesh deliveries (Jan 2027): same look as the size buttons */
+    .delivery-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .delivery-choice {
+      width: 104px;
+      text-align: center;
+    }
+    .delivery-option {
+      width: 100%;
+      padding: 12px 10px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .delivery-option:hover:not(:disabled),
+    .delivery-option.selected {
+      border-color: #fff;
+      background: #fff;
+      color: #000;
+    }
+    .delivery-option:disabled {
+      color: rgba(255,255,255,0.35);
+      border-color: rgba(255,255,255,0.18);
+      cursor: default;
+    }
+    .delivery-note {
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      color: rgba(255,255,255,0.5);
+    }
+
     .size-letter {
       display: block;
       font-size: 15px;
@@ -1381,6 +1419,14 @@
         </section>
 
 
+        <div class="size-selector" id="meshDeliverySelector">
+          <div class="size-heading">
+            <div class="size-title">Choose your delivery</div>
+          </div>
+          <div class="delivery-options" id="meshDeliveryOptions"></div>
+        </div>
+
+
         <div
           class="addon-row"
           id="garterAddon"
@@ -1935,6 +1981,35 @@
 
     let currentMeshColor = 'black';
 
+    /*
+      MESH DELIVERIES (Jan 2027)
+      Each delivery has its own stock row: delivery 1 = 'po-<meshKey>',
+      delivery 2 = 'po2-<meshKey>', delivery 3 = 'po3-<meshKey>'.
+      Keep in sync with MESH_DELIVERIES in create-checkout.js,
+      stripe-webhook.js and check-stock.js.
+    */
+    const MESH_DELIVERIES = {
+      1: 'Ships by 10 January',
+      2: 'Ships by 17 January',
+      3: 'Ships by 8 February'
+    };
+    const MESH_DELIVERY_OPTIONS = {
+      black: [1, 2, 3],
+      cream: [2, 3]
+    };
+
+    let currentMeshDelivery = null;
+
+    function deliveryStockKey(productKey, delivery) {
+      return Number(delivery) > 1
+        ? `po${Number(delivery)}-${productKey}`
+        : `po-${productKey}`;
+    }
+
+    function meshDeliveryAvailable(delivery) {
+      return inventoryAvailability[deliveryStockKey(meshKey(), delivery)] > 0;
+    }
+
     const meshKey = () =>
       MESH_COLORS[currentMeshColor].meshKey;
 
@@ -1942,7 +2017,11 @@
       MESH_COLORS[currentMeshColor].gartersKey;
 
     const meshStockKey = () =>
-      MESH_COLORS[currentMeshColor].stockKey;
+      deliveryStockKey(meshKey(), currentMeshDelivery || 1);
+
+    /* True when every delivery of this colour is sold out */
+    const meshAllSoldOut = () =>
+      MESH_DELIVERY_OPTIONS[currentMeshColor].every(d => !meshDeliveryAvailable(d));
 
     const gartersStockKey = () =>
       MESH_COLORS[currentMeshColor].gartersStockKey;
@@ -2027,10 +2106,9 @@
 
     function getCartQuantity(productKey) {
 
-      const item =
-        cart.find(entry => entry.product === productKey);
-
-      return item ? item.quantity : 0;
+      return cart
+        .filter(entry => entry.product === productKey)
+        .reduce((total, entry) => total + entry.quantity, 0);
     }
 
 
@@ -2456,7 +2534,7 @@
     }
 
 
-    async function hasEnoughStock(product, quantity) {
+    async function hasEnoughStock(product, quantity, delivery) {
   try {
     const response = await fetch('/api/check-stock', {
       method: 'POST',
@@ -2465,7 +2543,8 @@
       },
       body: JSON.stringify({
         product,
-        quantity
+        quantity,
+        delivery
       })
     });
 
@@ -2589,7 +2668,7 @@
           ">
 
             <div style="margin-bottom:8px;">
-              ${formatProductName(item.product)}
+              ${formatProductName(item.product)}${item.delivery ? `<div style="font-size:11px; color:rgba(255,255,255,0.55); margin-top:4px;">Delivery ${item.delivery} · ${MESH_DELIVERIES[item.delivery] || ''}</div>` : ''}
             </div>
 
             <div style="
@@ -2717,7 +2796,8 @@
     const available =
       await hasEnoughStock(
         item.product,
-        requestedQuantity
+        requestedQuantity,
+        item.delivery
       );
 
     if (!available) {
@@ -2790,7 +2870,7 @@
       const lines =
         cart
           .map(item =>
-            `· ${getProductInfo(item.product).name} × ${item.quantity}`
+            `· ${getProductInfo(item.product).name}${item.delivery ? ` (Delivery ${item.delivery})` : ''} × ${item.quantity}`
           )
           .join('\n');
 
@@ -2940,6 +3020,8 @@
       currentMeshColor =
         MESH_COLORS[color] ? color : 'black';
 
+      currentMeshDelivery = null;
+
       document
         .getElementById('meshTitle')
         .textContent =
@@ -3027,6 +3109,40 @@
     }
 
 
+    function renderMeshDeliveries() {
+
+      const options = MESH_DELIVERY_OPTIONS[currentMeshColor];
+
+      if (
+        !currentMeshDelivery ||
+        !options.includes(currentMeshDelivery) ||
+        !meshDeliveryAvailable(currentMeshDelivery)
+      ) {
+        currentMeshDelivery =
+          options.find(d => meshDeliveryAvailable(d)) || null;
+      }
+
+      document.getElementById('meshDeliveryOptions').innerHTML =
+        options.map(d => {
+          const available = meshDeliveryAvailable(d);
+          return `<div class="delivery-choice">
+            <button type="button"
+              class="delivery-option${d === currentMeshDelivery ? ' selected' : ''}"
+              onclick="selectMeshDelivery(${d})"
+              ${available ? '' : 'disabled'}>Delivery ${d}</button>
+            <div class="delivery-note">${available ? MESH_DELIVERIES[d] : 'Sold out'}</div>
+          </div>`;
+        }).join('');
+    }
+
+    function selectMeshDelivery(delivery) {
+      if (!meshDeliveryAvailable(delivery)) return;
+      currentMeshDelivery = delivery;
+      document.getElementById('meshConfirmation').textContent = '';
+      applyMeshAvailability();
+    }
+
+
     function applyMeshAvailability() {
 
       const meshButton =
@@ -3035,8 +3151,10 @@
       const garterOption =
         document.getElementById('garterOption');
 
+      renderMeshDeliveries();
+
       const meshSoldOut =
-        inventoryAvailability[meshStockKey()] === 0;
+        !currentMeshDelivery || meshAllSoldOut();
 
       const gartersSoldOut =
         inventoryAvailability[gartersStockKey()] === 0;
@@ -3074,8 +3192,12 @@
         .getElementById('meshStockNote')
         .innerHTML =
         meshSoldOut
-          ? restockNoteHtml(meshStockKey())
-          : (inventoryAvailability[meshStockKey()] === 1 ? 'Only 1 left' : '');
+          ? restockNoteHtml(MESH_COLORS[currentMeshColor].stockKey)
+          : '';
+
+      document
+        .getElementById('meshDeliverySelector')
+        .hidden = meshSoldOut;
 
       document
         .querySelector('#garterOption .addon-title')
@@ -3142,15 +3264,26 @@
       const confirmation =
         document.getElementById('meshConfirmation');
 
+      const delivery = currentMeshDelivery;
+
+      if (!delivery) {
+        confirmation.textContent =
+          'Please choose a delivery.';
+        return;
+      }
+
       const meshItem =
-        cart.find(item => item.product === meshKey());
+        cart.find(item =>
+          item.product === meshKey() &&
+          Number(item.delivery || 1) === delivery
+        );
 
       const meshQuantity =
         (meshItem ? meshItem.quantity : 0) + 1;
 
-      if (!(await hasEnoughStock(meshKey(), meshQuantity))) {
+      if (!(await hasEnoughStock(meshKey(), meshQuantity, delivery))) {
         confirmation.textContent =
-          'No more mesh legwear is currently available.';
+          'No more pairs are available in this delivery.';
         return;
       }
 
@@ -3172,7 +3305,7 @@
       if (meshItem) {
         meshItem.quantity += 1;
       } else {
-        cart.push({ product: meshKey(), quantity: 1 });
+        cart.push({ product: meshKey(), quantity: 1, delivery });
       }
 
       if (addGarters) {

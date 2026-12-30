@@ -386,6 +386,20 @@ export async function onRequest({ request, env }) {
 
   const quantities = new Map();
 
+  /*
+    MESH DELIVERIES (Jan 2027): black and cream mesh are sold per
+    delivery, each with its own stock row ('po-' = delivery 1,
+    'po2-', 'po3-'). Keep in sync with collection.html,
+    check-stock.js and stripe-webhook.js.
+  */
+  const MESH_DELIVERY_KEYS = ['mesh-long', 'mesh-cream'];
+  const MESH_DELIVERY_NOTES = {
+    1: 'ships by 10 January',
+    2: 'ships by 17 January',
+    3: 'ships by 8 February'
+  };
+  const deliveryQuantities = new Map();
+
   for (const item of requestedItems) {
     if (
       !item ||
@@ -414,6 +428,17 @@ export async function onRequest({ request, env }) {
       item.product,
       previousQuantity + quantity
     );
+
+    if (MESH_DELIVERY_KEYS.includes(item.product)) {
+      const delivery = [1, 2, 3].includes(Number(item.delivery))
+        ? Number(item.delivery)
+        : 1;
+      if (!deliveryQuantities.has(item.product)) {
+        deliveryQuantities.set(item.product, new Map());
+      }
+      const perDelivery = deliveryQuantities.get(item.product);
+      perDelivery.set(delivery, (perDelivery.get(delivery) || 0) + quantity);
+    }
   }
 
   const giftActive = Date.now() <= PREORDER.giftUntil;
@@ -618,6 +643,34 @@ export async function onRequest({ request, env }) {
   for (const [productKey, quantity] of quantities.entries()) {
     const selectedProduct = PRODUCTS[productKey];
 
+    if (MESH_DELIVERY_KEYS.includes(productKey) && deliveryQuantities.has(productKey)) {
+      for (const [delivery, deliveryQuantity] of deliveryQuantities.get(productKey)) {
+        const rowKey = delivery > 1 ? `po${delivery}-${productKey}` : `po-${productKey}`;
+        const row = await env.DB
+          .prepare('SELECT stock FROM inventory WHERE product_key = ?')
+          .bind(rowKey)
+          .first();
+        const label = `${selectedProduct.name} (Delivery ${delivery}, ${MESH_DELIVERY_NOTES[delivery]})`;
+
+        if (!row || Number(row.stock) < deliveryQuantity) {
+          return json({
+            error: !row || Number(row.stock) <= 0
+              ? `${selectedProduct.name}, Delivery ${delivery} is sold out.`
+              : `${selectedProduct.name}, Delivery ${delivery}: only ${Number(row.stock)} left.`
+          }, 400);
+        }
+
+        checkoutItems.push({
+          ...selectedProduct,
+          name: label,
+          productKey,
+          delivery,
+          quantity: deliveryQuantity
+        });
+      }
+      continue;
+    }
+
     if (isPreorder(productKey)) {
       /*
         December batch cap (Nov 2026): if an inventory row
@@ -690,7 +743,8 @@ export async function onRequest({ request, env }) {
   */
   const metadataCart = checkoutItems.map(item => ({
     product: item.productKey,
-    quantity: item.quantity
+    quantity: item.quantity,
+    ...(item.delivery ? { delivery: item.delivery } : {})
   }));
 
   if (isUkOneTime) {
