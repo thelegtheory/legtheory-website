@@ -468,7 +468,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'UK orders are currently open for the mesh legwear only. DM us on Instagram and we'll figure it out for you.'
+        error: 'UK orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
 
@@ -478,7 +478,7 @@ export async function onRequest({ request, env }) {
 
     if (meshPairs > UK_PREORDER_SHIPPING.maxPairs) {
       return json({
-        error: 'UK orders are limited to 4 pairs, to stay under the UK customs-duty limit. DM us on Instagram and we'll figure it out for you.'
+        error: 'UK orders are limited to 4 pairs, to stay under the UK customs-duty limit. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -490,7 +490,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Czech Republic orders are currently open for the mesh legwear only. DM us on Instagram and we'll figure it out for you.'
+        error: 'Czech Republic orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -503,7 +503,7 @@ export async function onRequest({ request, env }) {
 
     if (!matchesAllowedCart) {
       return json({
-        error: 'This US order link is set up for a specific order. DM us on Instagram and we'll figure it out for you.'
+        error: 'This US order link is set up for a specific order. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -517,7 +517,7 @@ export async function onRequest({ request, env }) {
       quantities.get(keys[0]) !== 1
     ) {
       return json({
-        error: 'This US order link is for one pair of black leg sleeves. DM us on Instagram and we'll figure it out for you.'
+        error: 'This US order link is for one pair of black leg sleeves. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -528,7 +528,7 @@ export async function onRequest({ request, env }) {
 
     if (!keys.every(key => CA_ORDER.allowed.includes(key)) || pairs < 1 || pairs > CA_ORDER.maxPairs) {
       return json({
-        error: 'This Canada order link is for the long mesh legwear (black or cream). DM us on Instagram and we'll figure it out for you.'
+        error: 'This Canada order link is for the long mesh legwear (black or cream). DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -540,7 +540,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Canada orders are currently open for the mesh legwear only. DM us on Instagram and we'll figure it out for you.'
+        error: 'Canada orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -552,7 +552,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'US orders are currently open for the mesh legwear only. DM us on Instagram and we'll figure it out for you.'
+        error: 'US orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -564,7 +564,7 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Orders to this country are currently open for the mesh legwear only. DM us on Instagram and we'll figure it out for you.'
+        error: 'Orders to this country are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
