@@ -681,8 +681,8 @@
       font-size: 14px;
     }
 
-    #euButton:disabled { opacity: 0.45; cursor: default; }
-    #euButton[hidden] { display: none; }
+    #shipButton:disabled { opacity: 0.45; cursor: default; }
+    #shipButton[hidden] { display: none; }
 
     .pickup-link { color: inherit; }
 
@@ -1732,80 +1732,64 @@
       ></div>
 
       <div class="ship-section" style="border-top:none; padding-top:0;">
-      <div class="ship-heading">EU</div>
-      <div class="ship-sub">All 27 EU countries · 2–5 working days</div>
 
-      <select id="euCountry" class="country-select" onchange="updateEuButton()">
+      <select id="shipCountry" class="country-select" onchange="updateShipChoice()">
         <option value="" selected disabled>Choose your country</option>
-        <option value="NL">Netherlands</option>
-        <option value="AT">Austria</option>
-        <option value="BE">Belgium</option>
-        <option value="BG">Bulgaria</option>
-        <option value="HR">Croatia</option>
-        <option value="CY">Cyprus</option>
-        <option value="CZ">Czech Republic</option>
-        <option value="DK">Denmark</option>
-        <option value="EE">Estonia</option>
-        <option value="FI">Finland</option>
-        <option value="FR">France</option>
-        <option value="DE">Germany</option>
-        <option value="GR">Greece</option>
-        <option value="HU">Hungary</option>
-        <option value="IE">Ireland</option>
-        <option value="IT">Italy</option>
-        <option value="LV">Latvia</option>
-        <option value="LT">Lithuania</option>
-        <option value="LU">Luxembourg</option>
-        <option value="MT">Malta</option>
-        <option value="PL">Poland</option>
-        <option value="PT">Portugal</option>
-        <option value="RO">Romania</option>
-        <option value="SK">Slovakia</option>
-        <option value="SI">Slovenia</option>
-        <option value="ES">Spain</option>
-        <option value="SE">Sweden</option>
+        <optgroup label="EU · 2–5 working days">
+          <option value="NL">Netherlands</option>
+          <option value="AT">Austria</option>
+          <option value="BE">Belgium</option>
+          <option value="BG">Bulgaria</option>
+          <option value="HR">Croatia</option>
+          <option value="CY">Cyprus</option>
+          <option value="CZ">Czech Republic</option>
+          <option value="DK">Denmark</option>
+          <option value="EE">Estonia</option>
+          <option value="FI">Finland</option>
+          <option value="FR">France</option>
+          <option value="DE">Germany</option>
+          <option value="GR">Greece</option>
+          <option value="HU">Hungary</option>
+          <option value="IE">Ireland</option>
+          <option value="IT">Italy</option>
+          <option value="LV">Latvia</option>
+          <option value="LT">Lithuania</option>
+          <option value="LU">Luxembourg</option>
+          <option value="MT">Malta</option>
+          <option value="PL">Poland</option>
+          <option value="PT">Portugal</option>
+          <option value="RO">Romania</option>
+          <option value="SK">Slovakia</option>
+          <option value="SI">Slovenia</option>
+          <option value="ES">Spain</option>
+          <option value="SE">Sweden</option>
+        </optgroup>
+        <optgroup label="Outside the EU · mesh legwear and garters">
+          <option value="GB">United Kingdom</option>
+          <option value="US">United States</option>
+          <option value="CA">Canada</option>
+          <option value="HK">Hong Kong</option>
+          <option value="AU">Australia</option>
+          <option value="SG">Singapore</option>
+        </optgroup>
       </select>
+
+      <div class="ship-small" id="intlNotice" style="margin-bottom:12px;" hidden></div>
 
       <button
         class="copy-button primary"
-        id="euButton"
+        id="shipButton"
         hidden
-        onclick="checkoutEu()"
+        onclick="checkoutShip()"
       >
         Continue to checkout
       </button>
 
-      <div class="ship-small">
+      <div class="ship-small" id="pickupRow">
         <a href="#" class="pickup-link" onclick="event.preventDefault(); startCheckout('NL', true)">Or pick up in Amsterdam (free)</a>
       </div>
-      </div>
 
-      <div class="ship-section">
-      <div class="ship-heading">Outside the EU</div>
-      <div class="ship-sub">Mesh legwear and garters</div>
-
-      <select id="intlCountry" class="country-select" onchange="updateIntlNotice()">
-        <option value="" selected disabled>Choose your country</option>
-        <option value="GB">United Kingdom</option>
-        <option value="US">United States</option>
-        <option value="CA">Canada</option>
-        <option value="HK">Hong Kong</option>
-        <option value="AU">Australia</option>
-        <option value="SG">Singapore</option>
-      </select>
-
-      <div class="ship-small" id="intlNotice" hidden></div>
-
-      <button
-        class="copy-button primary"
-        id="intlButton"
-        hidden
-        onclick="checkoutIntl()"
-      >
-        I understand, continue to checkout
-      </button>
-
-      <div class="ship-small">
+      <div class="ship-small" style="margin-top:18px;">
         Country not listed? Message us on
         <a href="https://www.instagram.com/thelegtheory/" target="_blank" rel="noopener" class="pickup-link">Instagram</a>
         and we'll look into it for you. We add new countries as you ask, so yours could be next :)
@@ -2841,12 +2825,8 @@
 
       closeCart();
 
-      document.getElementById('euCountry').value = '';
-      document.getElementById('intlCountry').value = '';
-      updateIntlNotice();
-      const euButton = document.getElementById('euButton');
-      euButton.hidden = true;
-      euButton.textContent = 'Continue to checkout';
+      document.getElementById('shipCountry').value = '';
+      updateShipChoice();
 
       renderShippingNote('shippingNote');
 
@@ -2906,17 +2886,6 @@
         .reduce((sum, item) => sum + item.quantity, 0);
     }
 
-    function updateEuButton() {
-      const country = document.getElementById('euCountry').value;
-      if (!country) return;
-      const rates = EU_SHIPPING[country] || EU_DEFAULT;
-      const price = qualifiesForFreeShipping() ? 0 : rates[cartPairs() >= 2 ? 1 : 0];
-      const button = document.getElementById('euButton');
-      button.hidden = false;
-      button.disabled = false;
-      button.textContent = `Continue · ${price === 0 ? 'free shipping' : formatEuro(price) + ' shipping'}`;
-    }
-
     /* Outside the EU (Dec 2026): mesh + garters only; rules and
        prices are enforced in create-checkout.js. */
     const INTL_NOTICES = {
@@ -2928,21 +2897,34 @@
       SG: 'Ships from Amsterdam by tracked post, usually 1–2 weeks (longer around the holidays). Shipping €9.50 for one pair, €13 for two. Nothing to pay on delivery.'
     };
 
-    function updateIntlNotice() {
-      const country = document.getElementById('intlCountry').value;
+    /* One country list (Dec 2026): button text and notice follow the country */
+    function updateShipChoice() {
+      const country = document.getElementById('shipCountry').value;
       const notice = document.getElementById('intlNotice');
-      notice.textContent = INTL_NOTICES[country] || '';
-      notice.hidden = !country;
-      document.getElementById('intlButton').hidden = !country;
+      const button = document.getElementById('shipButton');
+      if (!country) {
+        document.getElementById('pickupRow').hidden = false;
+        notice.hidden = true;
+        button.hidden = true;
+        return;
+      }
+      button.hidden = false;
+      button.disabled = false;
+      document.getElementById('pickupRow').hidden = !!INTL_NOTICES[country];
+      if (INTL_NOTICES[country]) {
+        notice.textContent = INTL_NOTICES[country];
+        notice.hidden = false;
+        button.textContent = 'I understand, continue to checkout';
+      } else {
+        notice.hidden = true;
+        const rates = EU_SHIPPING[country] || EU_DEFAULT;
+        const price = qualifiesForFreeShipping() ? 0 : rates[cartPairs() >= 2 ? 1 : 0];
+        button.textContent = `Continue · ${price === 0 ? 'free shipping' : formatEuro(price) + ' shipping'}`;
+      }
     }
 
-    function checkoutIntl() {
-      const country = document.getElementById('intlCountry').value;
-      if (country) startCheckout(country);
-    }
-
-    function checkoutEu() {
-      const country = document.getElementById('euCountry').value;
+    function checkoutShip() {
+      const country = document.getElementById('shipCountry').value;
       if (country) startCheckout(country);
     }
 
