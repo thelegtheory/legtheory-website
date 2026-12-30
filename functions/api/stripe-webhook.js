@@ -540,6 +540,25 @@ export async function onRequestPost({
   const hasPreorder =
     cart.some(item => PREORDER_KEYS.includes(item.product));
 
+  /* Mesh deliveries: ship date depends on the chosen delivery(s) */
+  function meshShipNote() {
+    const DATES = { 1: '4 January', 2: '17 January', 3: '8 February' };
+    const deliveries = [...new Set(
+      cart
+        .filter(item => ['mesh-long', 'mesh-cream'].includes(item.product))
+        .map(item => DATES[Number(item.delivery)] ? Number(item.delivery) : 1)
+    )].sort();
+    if (deliveries.length > 1) {
+      const latest = DATES[deliveries[deliveries.length - 1]];
+      return `Your order includes items from different deliveries. We'll ship
+         everything together from ${latest}, the date of the latest delivery,
+         and send you the tracking link as soon as it's on its way.`;
+    }
+    const n = deliveries[0] || 1;
+    return `Your order is part of Delivery ${n} and ships from ${DATES[n]}.
+       We'll send you the tracking link as soon as it's on its way.`;
+  }
+
   const dispatchNote =
     isPickup
       ? (hasPreorder
@@ -548,8 +567,7 @@ export async function onRequestPost({
           : `You chose pickup in Amsterdam. We'll message you shortly to
              arrange a pickup time.`)
       : hasPreorder
-      ? `We'll ship your order within 1–2 working days and send you the
-         tracking link as soon as it's on its way.` +
+      ? meshShipNote() +
         (address.country === 'CA'
           ? ` Canada Post will collect import duty, HST and their handling
              fee when the parcel arrives.`
