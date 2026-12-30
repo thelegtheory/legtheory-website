@@ -1634,11 +1634,7 @@
         id="garterGallery"
       >
         <div class="gallery-item">
-          <img src="Garters1.jpg" alt="Close-up of the gold buckle on a worn leg garter">
-        </div>
-
-        <div class="gallery-item">
-          <img src="Garters2.jpg" alt="Leg garters worn high on both thighs" loading="lazy">
+          <img id="garterGalleryImg" src="Garters1.jpg" alt="Close-up of the gold buckle on a worn leg garter">
         </div>
       </div>
 
@@ -3173,6 +3169,7 @@
         startCarouselAtFirst('meshGalleryCream');
       }
       document.getElementById('meshGarterImg').src = currentMeshColor === 'cream' ? 'GartersWhite1.jpg' : 'Garters1.jpg';
+      document.getElementById('garterGalleryImg').src = currentMeshColor === 'cream' ? 'GartersWhite1.jpg' : 'Garters1.jpg';
 
       meshButton.disabled = meshSoldOut;
       meshButton.classList.toggle('disabled', meshSoldOut);
