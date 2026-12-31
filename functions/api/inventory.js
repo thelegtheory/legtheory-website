@@ -27,11 +27,12 @@ export async function onRequestGet({ env }) {
 
     for (const row of result.results) {
       /*
-        0 = sold out, 1 = only one left, 2 = more than one.
-        Exact stock is never exposed.
+        0 = sold out, 1 = only one left, 2 = few left (2–3),
+        3 = plenty (4+). Exact stock is never exposed.
       */
+      const stock = Math.max(0, Number(row.stock) || 0);
       availability[row.product_key] =
-        Math.max(0, Math.min(Number(row.stock) || 0, 2));
+        stock === 0 ? 0 : stock === 1 ? 1 : stock <= 3 ? 2 : 3;
     }
 
     return json(availability);

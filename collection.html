@@ -2005,6 +2005,13 @@
         : `po-${productKey}`;
     }
 
+    /* Low-stock hint (Dec 2026): 1 = "Only 1 left", 2 = "Few left" (2–3 pairs) */
+    function stockHint(level) {
+      if (level === 1) return ' · Only 1 left';
+      if (level === 2) return ' · Few left';
+      return '';
+    }
+
     function meshDeliveryAvailable(delivery) {
       return inventoryAvailability[deliveryStockKey(meshKey(), delivery)] > 0;
     }
@@ -2387,11 +2394,7 @@
       let confirmationText =
         `${currentColor} · Size ${size}`;
 
-      if (
-        inventoryAvailability[productKey] === 1
-      ) {
-        confirmationText += ' · Only 1 left';
-      }
+      confirmationText += stockHint(inventoryAvailability[productKey]);
 
       document
         .getElementById('sizeConfirmation')
@@ -3164,7 +3167,7 @@
               class="delivery-option${d === currentMeshDelivery ? ' selected' : ''}"
               onclick="selectMeshDelivery(${d})"
               ${available ? '' : 'disabled'}>Delivery ${d}</button>
-            <div class="delivery-note">${available ? MESH_DELIVERIES[d] : 'Sold out'}</div>
+            <div class="delivery-note">${available ? MESH_DELIVERIES[d] + stockHint(inventoryAvailability[deliveryStockKey(meshKey(), d)]) : 'Sold out'}</div>
           </div>`;
         }).join('');
     }
@@ -3237,9 +3240,8 @@
       document
         .querySelector('#garterOption .addon-title')
         .textContent =
-        inventoryAvailability[gartersStockKey()] === 1
-          ? `Add a pair of ${MESH_COLORS[currentMeshColor].gartersLabel} — €2 · Only 1 left`
-          : `Add a pair of ${MESH_COLORS[currentMeshColor].gartersLabel} — €2`;
+        `Add a pair of ${MESH_COLORS[currentMeshColor].gartersLabel} — €2` +
+        stockHint(inventoryAvailability[gartersStockKey()]);
 
       if (gartersSoldOut) {
         gartersSelected = false;
