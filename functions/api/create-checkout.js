@@ -965,7 +965,7 @@ export async function onRequest({ request, env }) {
       : isUkOneTime
       ? `${origin}${UK_ORDER.page}?checkout=cancelled`
       : hasPreorderItem
-        ? `${origin}/preorder?checkout=cancelled`
+        ? `${origin}/collection.html?product=mesh&checkout=cancelled`
         : `${origin}/collection.html?checkout=cancelled`
   );
 

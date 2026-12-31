@@ -3583,6 +3583,11 @@
           .get('color')
           ?.toLowerCase();
 
+      /* Back from Stripe: reopen the shipping step with the saved bag */
+      if (urlParams.get('checkout') === 'cancelled' && cart.length) {
+        setTimeout(() => checkoutCart(), 300);
+      }
+
       if (
         urlParams.get('product')?.toLowerCase() === 'mesh'
       ) {

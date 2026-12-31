@@ -1,7 +1,11 @@
-# Personal order pages (closed Dec 2026): US and Canada are now on the official pre-order page
-/us-personal-order-k7v2.html  /preorder  302
-/us-personal-order-k7v2       /preorder  302
-/us-personal-order-b3c8.html  /preorder  302
-/us-personal-order-b3c8       /preorder  302
-/canada-order-r5d9.html       /preorder  302
-/canada-order-r5d9            /preorder  302
+# Old pre-order page (closed Dec 2026): everything now runs on the mesh page
+/preorder                     /collection.html?product=mesh  301
+/preorder.html                /collection.html?product=mesh  301
+
+# Personal order pages (closed Dec 2026)
+/us-personal-order-k7v2.html  /collection.html?product=mesh  302
+/us-personal-order-k7v2       /collection.html?product=mesh  302
+/us-personal-order-b3c8.html  /collection.html?product=mesh  302
+/us-personal-order-b3c8       /collection.html?product=mesh  302
+/canada-order-r5d9.html       /collection.html?product=mesh  302
+/canada-order-r5d9            /collection.html?product=mesh  302
