@@ -578,7 +578,7 @@ export async function onRequest({ request, env }) {
 
     if (nonEuPairs > 4) {
       return json({
-        error: 'Orders outside the EU are limited to 4 pairs. DM us on Instagram and we’ll figure it out for you.'
+        error: 'Orders outside the EU can include up to 4 pairs, as they ship in a letterbox parcel. For more, you can place a second order, or message us on Instagram if you’re not sure.'
       }, 400);
     }
   }
