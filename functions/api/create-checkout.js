@@ -479,7 +479,7 @@ export async function onRequest({ request, env }) {
 
     if (meshPairs > UK_PREORDER_SHIPPING.maxPairs) {
       return json({
-        error: 'UK orders are limited to 4 pairs, to stay under the UK customs-duty limit. DM us on Instagram and we’ll figure it out for you.'
+        error: 'Orders outside the EU can include up to 4 pairs, as they ship in a letterbox parcel. For more, you can place a second order, or message us on Instagram if you’re not sure.'
       }, 400);
     }
   }
