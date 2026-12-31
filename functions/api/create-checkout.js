@@ -232,27 +232,33 @@ export async function onRequest({ request, env }) {
     US_ORDER.enabled && country === US_ORDER.country && usPersonal === true;
 
   /*
-    US LEG SLEEVES (personal link, Dec 2026)
-    Only reachable from the hidden page us-sleeves-order-q4m8.html.
-    - exactly 1 pair of black leg sleeves, M or L (stock checked as usual)
-    - €89 all-in: €65 + €12 shipping + €12 US import duties.
-      Real cost is ~€16.65 shipping + ~€20 duty; we cover the rest
-      because the sleeves won't be restocked.
+    US LEG SLEEVES (regular checkout since 31 Dec 2026; before that
+    only via the hidden page us-sleeves-order-q4m8.html)
+    - a US cart with leg sleeves only, exactly 1 pair (stock checked as usual)
+    - €89 all-in: €65 + €24 "US shipping and duties (reduced rate)",
+      one line. Real cost is ~€20 shipping + ~€14–20 duty; we cover
+      the rest because the sleeves won't be restocked.
     To remove: set enabled to false (or delete this block, the
     isUsSleeves checks below and the hidden page).
   */
   const US_SLEEVES = {
     enabled: true,
-    allowed: ['black-m', 'black-l'],
-    shipping: 1200,
-    shippingName: 'Tracked shipping to the US (from Amsterdam)',
-    duties: 1200,
-    dutiesName: 'US import duties (prepaid, partly covered by us)',
+    allowed: ['red-m', 'white-m', 'white-l', 'black-s', 'black-m', 'black-l'],
+    shipping: 2400,
+    shippingName: 'US shipping and duties (reduced rate, nothing to pay on delivery)',
     page: '/us-sleeves-order-q4m8.html'
   };
 
+  /* A cart with leg sleeves only (sleeve keys: colour-size) */
+  const SLEEVE_KEY = /^(red|white|black)-(s|m|l)$/;
+  const cartIsSleevesOnly =
+    Array.isArray(items) &&
+    items.length > 0 &&
+    items.every(item => item && typeof item.product === 'string' && SLEEVE_KEY.test(item.product));
+
   const isUsSleeves =
-    US_SLEEVES.enabled && country === 'US' && usSleeves === true && !isUsOneTime;
+    US_SLEEVES.enabled && country === 'US' && !isUsOneTime &&
+    (usSleeves === true || cartIsSleevesOnly);
 
   /*
     US PRE-ORDER (Dec 2026)
@@ -469,7 +475,9 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'UK orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
+        error: hasSleeves
+          ? 'Leg sleeves currently ship within the EU and to the US. DM us on Instagram and we’ll figure it out for you.'
+          : 'UK orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
 
@@ -518,7 +526,7 @@ export async function onRequest({ request, env }) {
       quantities.get(keys[0]) !== 1
     ) {
       return json({
-        error: 'This US order link is for one pair of black leg sleeves. DM us on Instagram and we’ll figure it out for you.'
+        error: 'US orders can include one pair of leg sleeves. For more, DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -541,7 +549,9 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Canada orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
+        error: hasSleeves
+          ? 'Leg sleeves currently ship within the EU and to the US. DM us on Instagram and we’ll figure it out for you.'
+          : 'Canada orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -553,7 +563,9 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'US orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
+        error: hasSleeves
+          ? 'For the US, the mesh legwear and the leg sleeves check out separately.'
+          : 'US orders are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -565,7 +577,9 @@ export async function onRequest({ request, env }) {
 
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
-        error: 'Orders to this country are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
+        error: hasSleeves
+          ? 'Leg sleeves currently ship within the EU and to the US. DM us on Instagram and we’ll figure it out for you.'
+          : 'Orders to this country are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -834,15 +848,6 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  if (isUsSleeves) {
-    lineItems.push({
-      name: US_SLEEVES.dutiesName,
-      amount: US_SLEEVES.duties,
-      productKey: 'us-import-duties',
-      quantity: 1
-    });
-  }
-
   if (isUsPreorder) {
     lineItems.push({
       name: US_PREORDER.dutiesName,
@@ -937,10 +942,6 @@ export async function onRequest({ request, env }) {
     params.append('metadata[us_duties]', String(US_ORDER.dutiesPerPair * countByType('mesh')));
   }
 
-  if (isUsSleeves) {
-    params.append('metadata[us_duties]', String(US_SLEEVES.duties));
-  }
-
   if (isUsPreorder) {
     params.append('metadata[us_duties]', String(US_PREORDER.dutiesPerPair * countByType('mesh')));
   }
@@ -958,7 +959,7 @@ export async function onRequest({ request, env }) {
     'cancel_url',
     isCaOneTime
       ? `${origin}${CA_ORDER.page}?checkout=cancelled`
-      : isUsSleeves
+      : isUsSleeves && usSleeves === true
       ? `${origin}${US_SLEEVES.page}?checkout=cancelled`
       : isUsOneTime
       ? `${origin}${quantities.has('mesh-cream') ? '/us-personal-order-b3c8.html' : US_ORDER.page}?checkout=cancelled`

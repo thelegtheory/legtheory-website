@@ -2908,7 +2908,7 @@
         .reduce((sum, item) => sum + item.quantity, 0);
     }
 
-    /* Outside the EU (Dec 2026): mesh + garters only; rules and
+    /* Outside the EU (Dec 2026): mesh + garters (+ leg sleeves for the US); rules and
        prices are enforced in create-checkout.js. */
     const INTL_NOTICES = {
       GB: [
@@ -2938,6 +2938,17 @@
         'Nothing to pay on delivery'
       ]
     };
+
+    /* US with leg sleeves in the bag (Dec 2026): one pair, €24 all-in line */
+    const US_SLEEVES_NOTICE = [
+      'Tracked post from Amsterdam, 1–2 weeks',
+      'US shipping and duties: €24 (reduced rate), added at checkout',
+      'One pair of leg sleeves per order · nothing to pay on delivery'
+    ];
+
+    function cartHasSleeves() {
+      return cart.some(item => /^(red|white|black)-(s|m|l)$/.test(item.product));
+    }
 
     /* One country list (Dec 2026): button text and notice follow the country */
     let shipRegion = 'eu';
@@ -2970,7 +2981,8 @@
       button.disabled = false;
       document.getElementById('pickupRow').hidden = !!INTL_NOTICES[country];
       if (INTL_NOTICES[country]) {
-        notice.innerHTML = '<ul class="ship-bullets">' + INTL_NOTICES[country].map(line => `<li>${line}</li>`).join('') + '</ul>';
+        const lines = country === 'US' && cartHasSleeves() ? US_SLEEVES_NOTICE : INTL_NOTICES[country];
+        notice.innerHTML = '<ul class="ship-bullets">' + lines.map(line => `<li>${line}</li>`).join('') + '</ul>';
         notice.hidden = false;
         button.textContent = 'I understand, continue to checkout';
       } else {
