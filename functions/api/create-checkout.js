@@ -167,9 +167,9 @@ export async function onRequest({ request, env }) {
     so nothing to pay on delivery.
   */
   const ASIA_PACIFIC_SHIPPING = {
-    HK: { byItems: [900, 1100, 1200], name: 'Hong Kong tracked shipping (from Amsterdam)' },
-    AU: { byItems: [950, 1300], name: 'Australia tracked shipping (from Amsterdam)' },
-    SG: { byItems: [950, 1300], name: 'Singapore tracked shipping (from Amsterdam)' }
+    HK: { byItems: [900, 1100, 1300, 1300], name: 'Hong Kong tracked shipping (from Amsterdam)' },
+    AU: { byItems: [950, 1300, 1500, 1500], name: 'Australia tracked shipping (from Amsterdam)' },
+    SG: { byItems: [950, 1300, 1400, 1400], name: 'Singapore tracked shipping (from Amsterdam)' }
   };
 
   const isHkPreorder = Object.prototype.hasOwnProperty.call(ASIA_PACIFIC_SHIPPING, country);
@@ -265,7 +265,8 @@ export async function onRequest({ request, env }) {
   const isUsPreorder = country === 'US' && !isUsOneTime && !isUsSleeves;
 
   const US_PREORDER = {
-    shippingByPairs: [800, 1000],
+    /* 1 / 2 / 3–4 pairs, same PostNL costs as Canada (Dec 2026) */
+    shippingByPairs: [800, 1100, 1700],
     shippingName: 'Tracked shipping to the US (from Amsterdam)',
     dutiesPerPair: 1300,
     dutiesName: 'US import duties (prepaid, nothing to pay on delivery)'
@@ -565,6 +566,19 @@ export async function onRequest({ request, env }) {
     if (!onlyPreorder || !hasPreorderItem) {
       return json({
         error: 'Orders to this country are currently open for the mesh legwear only. DM us on Instagram and we’ll figure it out for you.'
+      }, 400);
+    }
+  }
+
+  /* Max 4 pairs per order outside the EU (fits one letterbox parcel) */
+  if (isUsPreorder || isCaPreorder || isHkPreorder) {
+    const nonEuPairs = [...quantities.entries()]
+      .filter(([key]) => PRODUCTS[key].type === 'mesh')
+      .reduce((sum, [, quantity]) => sum + quantity, 0);
+
+    if (nonEuPairs > 4) {
+      return json({
+        error: 'Orders outside the EU are limited to 4 pairs. DM us on Instagram and we’ll figure it out for you.'
       }, 400);
     }
   }
@@ -879,7 +893,7 @@ export async function onRequest({ request, env }) {
       }
     : isUsPreorder
     ? {
-        amount: US_PREORDER.shippingByPairs[countByType('mesh') >= 2 ? 1 : 0],
+        amount: US_PREORDER.shippingByPairs[Math.min(Math.max(countByType('mesh'), 1), US_PREORDER.shippingByPairs.length) - 1],
         name: US_PREORDER.shippingName
       }
     : isHkPreorder
