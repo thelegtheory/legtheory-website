@@ -234,10 +234,13 @@ export async function onRequest({ request, env }) {
   /*
     US LEG SLEEVES (regular checkout since 31 Dec 2026; before that
     only via the hidden page us-sleeves-order-q4m8.html)
-    - a US cart with leg sleeves only, exactly 1 pair (stock checked as usual)
-    - €89 all-in: €65 + €24 "US shipping and duties (reduced rate)",
-      one line. Real cost is ~€20 shipping + ~€14–20 duty; we cover
-      the rest because the sleeves won't be restocked.
+    - a US cart with exactly 1 pair of leg sleeves, plus max 1 pair of
+      mesh legwear (+ its garters): stays under 1 kg in one parcel
+    - sleeves: €65 + €24 "US shipping and duties for leg sleeves (reduced
+      rate)". Real cost is ~€20 shipping + ~€14–20 duty; we cover the
+      rest because the sleeves won't be restocked.
+    - mesh in the same parcel: no extra shipping, only its prepaid US
+      duty (€13 per pair, as its own line)
     To remove: set enabled to false (or delete this block, the
     isUsSleeves checks below and the hidden page).
   */
@@ -245,20 +248,20 @@ export async function onRequest({ request, env }) {
     enabled: true,
     allowed: ['red-m', 'white-m', 'white-l', 'black-s', 'black-m', 'black-l'],
     shipping: 2400,
-    shippingName: 'US shipping and duties (reduced rate, nothing to pay on delivery)',
+    shippingName: 'US shipping and duties for leg sleeves (reduced rate)',
+    maxMeshPairs: 1,
     page: '/us-sleeves-order-q4m8.html'
   };
 
-  /* A cart with leg sleeves only (sleeve keys: colour-size) */
+  /* A cart with leg sleeves in it (sleeve keys: colour-size) */
   const SLEEVE_KEY = /^(red|white|black)-(s|m|l)$/;
-  const cartIsSleevesOnly =
+  const cartHasSleeves =
     Array.isArray(items) &&
-    items.length > 0 &&
-    items.every(item => item && typeof item.product === 'string' && SLEEVE_KEY.test(item.product));
+    items.some(item => item && typeof item.product === 'string' && SLEEVE_KEY.test(item.product));
 
   const isUsSleeves =
     US_SLEEVES.enabled && country === 'US' && !isUsOneTime &&
-    (usSleeves === true || cartIsSleevesOnly);
+    (usSleeves === true || cartHasSleeves);
 
   /*
     US PRE-ORDER (Dec 2026)
@@ -518,15 +521,26 @@ export async function onRequest({ request, env }) {
   }
 
   if (isUsSleeves) {
-    const keys = [...quantities.keys()];
+    const entries = [...quantities.entries()];
+    const pairsOf = type => entries
+      .filter(([key]) => PRODUCTS[key].type === type)
+      .reduce((sum, [, quantity]) => sum + quantity, 0);
 
-    if (
-      keys.length !== 1 ||
-      !US_SLEEVES.allowed.includes(keys[0]) ||
-      quantities.get(keys[0]) !== 1
-    ) {
+    const knownKeys = entries.every(([key]) =>
+      PRODUCTS[key].type === 'sleeves'
+        ? US_SLEEVES.allowed.includes(key)
+        : ['mesh', 'garters'].includes(PRODUCTS[key].type)
+    );
+
+    if (!knownKeys || pairsOf('sleeves') !== 1) {
       return json({
         error: 'US orders can include one pair of leg sleeves. For more, DM us on Instagram and we’ll figure it out for you.'
+      }, 400);
+    }
+
+    if (pairsOf('mesh') > US_SLEEVES.maxMeshPairs) {
+      return json({
+        error: 'US orders with leg sleeves can include one pair of mesh legwear, as everything ships in one parcel. For more mesh, you can place a separate order.'
       }, 400);
     }
   }
@@ -597,7 +611,7 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  if (hasPreorderItem && hasSleeves) {
+  if (hasPreorderItem && hasSleeves && !isUsSleeves) {
     return json({
       error: 'The mesh legwear checks out separately from the leg sleeves.'
     }, 400);
@@ -848,6 +862,15 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  if (isUsSleeves && countByType('mesh') > 0) {
+    lineItems.push({
+      name: 'US import duties for mesh legwear (prepaid)',
+      amount: US_PREORDER.dutiesPerPair,
+      productKey: 'us-import-duties',
+      quantity: countByType('mesh')
+    });
+  }
+
   if (isUsPreorder) {
     lineItems.push({
       name: US_PREORDER.dutiesName,
@@ -940,6 +963,10 @@ export async function onRequest({ request, env }) {
   params.append('mode', 'payment');
   if (isUsOneTime) {
     params.append('metadata[us_duties]', String(US_ORDER.dutiesPerPair * countByType('mesh')));
+  }
+
+  if (isUsSleeves && countByType('mesh') > 0) {
+    params.append('metadata[us_duties]', String(US_PREORDER.dutiesPerPair * countByType('mesh')));
   }
 
   if (isUsPreorder) {

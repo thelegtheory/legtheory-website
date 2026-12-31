@@ -2940,11 +2940,18 @@
     };
 
     /* US with leg sleeves in the bag (Dec 2026): one pair, €24 all-in line */
-    const US_SLEEVES_NOTICE = [
-      'Tracked post from Amsterdam, 1–2 weeks',
-      'US shipping and duties: €24 (reduced rate), added at checkout',
-      'One pair of leg sleeves per order · nothing to pay on delivery'
-    ];
+    function usSleevesNotice() {
+      const lines = [
+        'Tracked post from Amsterdam, 1–2 weeks',
+        'US shipping and duties for leg sleeves: €24 (reduced rate)'
+      ];
+      if (cart.some(item => item.product.includes('mesh'))) {
+        lines.push('US import duties for mesh legwear: €13 per pair');
+      }
+      lines.push('Max 1 pair of leg sleeves + 1 pair of mesh per order');
+      lines.push('Nothing to pay on delivery');
+      return lines;
+    }
 
     function cartHasSleeves() {
       return cart.some(item => /^(red|white|black)-(s|m|l)$/.test(item.product));
@@ -2981,7 +2988,7 @@
       button.disabled = false;
       document.getElementById('pickupRow').hidden = !!INTL_NOTICES[country];
       if (INTL_NOTICES[country]) {
-        const lines = country === 'US' && cartHasSleeves() ? US_SLEEVES_NOTICE : INTL_NOTICES[country];
+        const lines = country === 'US' && cartHasSleeves() ? usSleevesNotice() : INTL_NOTICES[country];
         notice.innerHTML = '<ul class="ship-bullets">' + lines.map(line => `<li>${line}</li>`).join('') + '</ul>';
         notice.hidden = false;
         button.textContent = 'I understand, continue to checkout';
