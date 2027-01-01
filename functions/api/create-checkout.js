@@ -23,8 +23,8 @@ export async function onRequest({ request, env }) {
 
   const { country, product, items, usPersonal, caPersonal, usSleeves } = body || {};
 
-  /* Amsterdam pickup chosen on the pre-order page (NL only) */
-  const isPickup = body?.pickup === true && country === 'NL';
+  /* Amsterdam pickup: switched off 1 Jan 2027 (everything ships) */
+  const isPickup = false;
 
   /*
     Shipping (amounts in cents).
@@ -1081,21 +1081,7 @@ export async function onRequest({ request, env }) {
     shipping.name
   );
 
-  /*
-    AMSTERDAM PICKUP (temporary, Nov 2026)
-    Free second option for Netherlands orders. The webhook spots it
-    via metadata[method]=pickup. To remove: delete this block.
-  */
-  if (country === 'NL' && !hasPreorderItem) {
-    params.append('shipping_options[1][shipping_rate_data][type]', 'fixed_amount');
-    params.append('shipping_options[1][shipping_rate_data][fixed_amount][amount]', '0');
-    params.append('shipping_options[1][shipping_rate_data][fixed_amount][currency]', 'eur');
-    params.append(
-      'shipping_options[1][shipping_rate_data][display_name]',
-      'Pickup in Amsterdam · we’ll message you to arrange'
-    );
-    params.append('shipping_options[1][shipping_rate_data][metadata][method]', 'pickup');
-  }
+  /* Amsterdam pickup option removed 1 Jan 2027 (restore point: before-no-pickup) */
   }
 
   try {

@@ -1337,7 +1337,7 @@
           <details>
             <summary>Shipping &amp; returns</summary>
             <div class="fold-body">
-              <p>Dispatched within 1 working day (mesh legwear: from the date of your chosen delivery), tracked, usually arriving in 2–5 working days. Ships to all EU countries: Netherlands €5 (or free pickup in Amsterdam), Germany €7, other EU countries €8. Free shipping on orders of €100 or more.</p>
+              <p>Dispatched within 1 working day (mesh legwear: from the date of your chosen delivery), tracked, usually arriving in 2–5 working days. Ships to all EU countries: Netherlands €5, Germany €7, other EU countries €8. Free shipping on orders of €100 or more.</p>
               <p>Returns are possible. See our <a href="policies.html">shipping &amp; returns policy</a>.</p>
             </div>
           </details>
@@ -1803,9 +1803,6 @@
         Continue to checkout
       </button>
 
-      <div class="ship-small" id="pickupRow">
-        <a href="#" class="pickup-link" onclick="event.preventDefault(); startCheckout('NL', true)">Or pick up in Amsterdam (free)</a>
-      </div>
 
       <div class="ship-small" style="margin-top:18px;">
         Country not listed? Message us on
@@ -2979,14 +2976,12 @@
       const notice = document.getElementById('intlNotice');
       const button = document.getElementById('shipButton');
       if (!country) {
-        document.getElementById('pickupRow').hidden = shipRegion !== 'eu';
         notice.hidden = true;
         button.hidden = true;
         return;
       }
       button.hidden = false;
       button.disabled = false;
-      document.getElementById('pickupRow').hidden = !!INTL_NOTICES[country];
       if (INTL_NOTICES[country]) {
         const lines = country === 'US' && cartHasSleeves() ? usSleevesNotice() : INTL_NOTICES[country];
         notice.innerHTML = '<ul class="ship-bullets">' + lines.map(line => `<li>${line}</li>`).join('') + '</ul>';
