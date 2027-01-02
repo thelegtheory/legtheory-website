@@ -24,6 +24,9 @@ export async function onRequestGet({ env }) {
       .all();
 
     const availability = {};
+    /* Mesh delivery rows (Jan 2027): exact count shown as "Only X left"
+       when 3 or fewer remain. Other products keep levels only. */
+    const meshLeft = {};
 
     for (const row of result.results) {
       /*
@@ -33,7 +36,13 @@ export async function onRequestGet({ env }) {
       const stock = Math.max(0, Number(row.stock) || 0);
       availability[row.product_key] =
         stock === 0 ? 0 : stock === 1 ? 1 : stock <= 3 ? 2 : 3;
+
+      if (/^po\d?-mesh-/.test(row.product_key) && stock >= 1 && stock <= 3) {
+        meshLeft[row.product_key] = stock;
+      }
     }
+
+    availability.meshLeft = meshLeft;
 
     return json(availability);
 

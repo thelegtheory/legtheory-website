@@ -2009,6 +2009,12 @@
       return '';
     }
 
+    /* Mesh (Jan 2027): "Only 3/2/1 left" from live stock, nothing above 3 */
+    function meshLeftHint(stockKey) {
+      const left = (inventoryAvailability.meshLeft || {})[stockKey];
+      return left ? ` · Only ${left} left` : '';
+    }
+
     function meshDeliveryAvailable(delivery) {
       return inventoryAvailability[deliveryStockKey(meshKey(), delivery)] > 0;
     }
@@ -3181,7 +3187,7 @@
               class="delivery-option${d === currentMeshDelivery ? ' selected' : ''}"
               onclick="selectMeshDelivery(${d})"
               ${available ? '' : 'disabled'}>Delivery ${d}</button>
-            <div class="delivery-note">${available ? MESH_DELIVERIES[d] + stockHint(inventoryAvailability[deliveryStockKey(meshKey(), d)]) : 'Sold out'}</div>
+            <div class="delivery-note">${available ? MESH_DELIVERIES[d] + meshLeftHint(deliveryStockKey(meshKey(), d)) : 'Sold out'}</div>
           </div>`;
         }).join('');
     }
